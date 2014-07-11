@@ -5,3 +5,6 @@ API specs and style guides can be found at: https://github.com/QutBioacoustics/b
 
 # Endpoints
 <iframe src="https://docs.google.com/spreadsheets/d/1Bb64k0Ohe3S83bN-8lXaoUQwbyCsERAYh7OxMUjov04/pubhtml?widget=true&amp;headers=false"></iframe>
+
+
+```html:https://docs.google.com/spreadsheets/d/1Bb64k0Ohe3S83bN-8lXaoUQwbyCsERAYh7OxMUjov04/edit#gid=0```
