@@ -145,6 +145,7 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 
 - Basic filtering (for `/resource`)
     - For resources with text, QSP: `search` - partial match, case insensitive
+    - Also allow generic equality filtering, e.g. QSP: `{any_field_on_resource}` - equality only match
     - Should return a 'filtering details object`
 - Advanced filtering (for `/resource`)
     - Specialised route: `POST` : `/resource/filter`
