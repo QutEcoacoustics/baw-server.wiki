@@ -12,7 +12,14 @@ Previous development efforts left the API with redundancy. This spec defines an 
 ## Naming and routing
  - Resources should represent one logical entity
  - A base resource should be pluralised (e.g. `audio_events`)
- - 
+ - HATEOAS is encouraged
+ - Chatty API encouraged
+   - Only the following information should be returned:
+     - Information directly associated with the resource
+     - Links to associated resources
+     - Keys to associated resources
+   - Exception:
+     - if only **one** additional field is needed (other than any relevant keys) it may be included
  - Nested resources should be used sparingly
    - Only use nested resources for direct and logical associations
    - Entities with many associations should not be nested (i.e. no/too many logical parent association[s])
@@ -41,7 +48,11 @@ Previous development efforts left the API with redundancy. This spec defines an 
      - QSP: `offset` - zero indexed
      - QSP: `limit`
      - Response should be wrapped in 'paging details object'
-     
+         ```json
+"pagination": {
+   
+}
+```
 
  
 
