@@ -64,9 +64,10 @@ APIs may optionally return an 'error details object':
 ```json
 "error": {
     "details": "You aren't allowed access, but you can get permission",
-    "links": {
-        "Sign in": "...",
-        "Request permissions": "..."
+    "links": { // designed to go straight into the page in an <a href="{value}">{key}</a>
+        "sign in": "...",
+        "request permissions": "...",
+        "confirm your account": "..."
     }
 }
 ```
