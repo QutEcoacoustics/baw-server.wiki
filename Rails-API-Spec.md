@@ -44,7 +44,9 @@ All API requests should have a standard response format:
 {
     // named meta data objects (described in following sections)
     "meta": {
-        
+        "status": 200,   // required
+        "message": "OK", // required
+        ...
     }
     // response data, either an array or single object
     "data" : [...] | {...}
@@ -61,8 +63,6 @@ APIs may optionally return an 'error details object':
 
 ```json
 "error": {
-    "status": 403,
-    "message": "Forbidden",
     "details": "You aren't allowed access, but you can get permission",
     "links": {
         "Sign in": "...",
