@@ -77,16 +77,18 @@ Each of the following is implemented by standard on an API endpoint. Exceptions 
 
 - `GET` :  `/resource`
     - returns many 'resource' objects
-- `GET` : `/resource/key`
+- `GET` : `/resource/{key}`
     - returns a single resource uniquely identified by `key`
+- `GET` : `/resource/new`
+    - returns a single resource with defaults
 - `POST` : `/resource`
     - creates a new resource
     - the newly created resource is returned
-- `PUT` : `/resource/key`
+- `PUT` : `/resource/{key}`
     - a resource uniquely identified by `key` is updated
     - it is expected the entire resource is sent
     - the updated resource is ???not returned???
-- `DELETE` : `/resource/key`
+- `DELETE` : `/resource/{key}`
     - deletes a resource that is uniquely identified by `key`
     - archiving response statuses TBD
 
@@ -94,7 +96,7 @@ Each of the following is implemented by standard on an API endpoint. Exceptions 
 
 Each of the following is optionally implemented on a standard API endpoint. The implementation should be denoted.
 
-- `PATCH` : `/resource/key`
+- `PATCH` : `/resource/{key}`
     - Updates a subset of the properties uniquely identified by `key`
 - Specialised actions
     - Should be avoided (try using the interfaces below first) as RPC is an anti-pattern
