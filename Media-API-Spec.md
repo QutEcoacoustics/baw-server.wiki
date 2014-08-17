@@ -60,7 +60,9 @@
     * channel options
     * window functions available
 
-    GET staging.ecosounds.org/audio_recordings/234234/media.json?start_offset=0.0&end_offset=30.0
+````
+GET staging.ecosounds.org/audio_recordings/234234/media.json?start_offset=0.0&end_offset=30.0
+````
 
 ## Original format
 
