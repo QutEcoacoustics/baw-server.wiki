@@ -3,6 +3,8 @@ This document describes the baw-server API endpoints.
 
 API specs and style guides can be found at: [[Rails-API-Spec]].
 
+The [[Media API Spec]] describes the special format of the audio_recording api.
+
 # Endpoints
 For ease of editing the routes are stored in a google doc.
 
