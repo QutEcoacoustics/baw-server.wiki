@@ -1,20 +1,32 @@
 # Filtering
 
 - Basic filtering (for `/resource`)
-    - For resources with text, QSP: `search` - partial match, case insensitive
-    - Also allow generic equality filtering, e.g. QSP: `{any_field_on_resource}` - equality only match
-    - Should return a 'filtering details object`
+  - For resources with text, QSP: `search` - partial match, case insensitive
+  - Also allow generic equality filtering, e.g. QSP: `{any_field_on_resource}` - equality only match
+  - Should return a 'filtering details object`
 - Advanced filtering (for `/resource`)
-    - Specialised route: `POST` : `/resource/filter`
-    - Posts & returns a 'filter details object`
-        - any field accepted
-        - basic filter operations:
-            - `less_than`, `less_than_or_equal`, `equal`, `greater_than_or_equal` `greater_than`
-            - `range` : {`from`, `to`, `interval`}
-                - where `interval` has the regex grammar: `/(\(|\[).*,.*(\)|\])/`
-            - `contains`, `starts_with`, `ends_with`
-            - ???`regex`???
-            - `and` (implied) and `or`
+  - Specialised route: `POST` : `/resource/filter`
+  - Inspired by [elastic search filters](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/query-dsl-filters.html)
+  - Posts & returns a 'filter details object`
+    - any field accepted
+    - basic filter operations:
+	  - Combinations (arrays): `and` (default), `or`, `not`
+      - Comparisons: 
+        - `equal`, `eq`
+		- `not_equal`, `not_eq`
+		- `less_than`, `lt`
+		- `greater_than`, `gt`
+        - `less_than_or_equal`, `lteq`
+		- `greater_than_or_equal`, `gteq`
+	  - Subsets:
+	    - `range`
+		  - `interval` (Uses regex `/\[(.*),(.*)(\)|\])/` which does not allow for exclusive lower bound)
+		  - `from` and `to`
+		- `in` (array)
+		- `contains` (case insensitive contents match)
+		- `starts_with` 
+		- `ends_with` 
+		- <s>`regex`</s> (is possible, but not implemented in version 3 of Arel.)
 
 ## Request
 
@@ -100,9 +112,7 @@
     },
     "paging": {
         "offset": 0,
-        "limit": 10,
-        "next": "http://host.domain/resource?offset=1&limit=10",
-        "previous": "http://host.domain/resource?offset=1&limit=10"
+        "limit": 10
     }
 }
 ```
