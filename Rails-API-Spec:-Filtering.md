@@ -30,6 +30,8 @@
 
 ## Request
 
+    POST /audio_recordings/filter?filter_notes=hello&filter_channels=28&filter_partial_match=testing_testing
+
 ```json
 {
     "filter": {
@@ -77,7 +79,17 @@
                     "equal": 50,
                     "gteq": 80
                 }
+            },
+          {
+            "not": [
+              {
+                "duration_seconds": {
+                    "equal": 50,
+                    "gteq": 80
+                }
             }
+            ]
+          }
         ],
         "and": [
             {
@@ -135,18 +147,25 @@ WHERE ("audio_recordings"."deleted_at" IS NULL)
   AND "audio_recordings"."notes" ILIKE 'starts with text%'
   AND "audio_recordings"."notes" ILIKE '%ends with text'
   AND "audio_recordings"."notes" BETWEEN '123' AND '128'
-  AND ((((("audio_recordings"."recorded_date" ILIKE '%Hello%'
-           OR "audio_recordings"."file_hash" ILIKE '%world')
-          OR "audio_recordings"."duration_seconds" = 60)
-         OR "audio_recordings"."duration_seconds" <= 70)
-        OR "audio_recordings"."duration_seconds" = 50)
-       OR "audio_recordings"."duration_seconds" >= 80)
+  AND ((((((("audio_recordings"."recorded_date" ILIKE '%Hello%'
+             OR "audio_recordings"."file_hash" ILIKE '%world')
+            OR "audio_recordings"."duration_seconds" = 60)
+           OR "audio_recordings"."duration_seconds" <= 70)
+          OR "audio_recordings"."duration_seconds" = 50)
+         OR "audio_recordings"."duration_seconds" >= 80)
+        OR NOT ("audio_recordings"."duration_seconds" = 50))
+       OR NOT ("audio_recordings"."duration_seconds" >= 80))
   AND "audio_recordings"."duration_seconds" != 40
   AND "audio_recordings"."channels" = 2
   AND "audio_recordings"."channels" <= 12345
   AND NOT ("audio_recordings"."duration_seconds" != 140)
   AND NOT ("audio_recordings"."channels" = 1)
   AND NOT ("audio_recordings"."channels" <= 54321)
-ORDER BY "audio_recordings"."duration_seconds" DESC LIMIT 10
+  AND (("audio_recordings"."notes" ILIKE '%testing\_testing%'
+        OR "audio_recordings"."status" ILIKE '%testing\_testing%')
+       OR "audio_recordings"."original_file_name" ILIKE '%testing\_testing%')
+  AND "audio_recordings"."notes" = 'hello'
+  AND "audio_recordings"."channels" = 28
+ORDER BY "audio_recordings"."duration_seconds" ASC LIMIT 10
 OFFSET 0
 ```
