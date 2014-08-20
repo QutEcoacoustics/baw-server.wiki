@@ -144,46 +144,5 @@ Each of the following is optionally implemented on a standard API endpoint. The 
     "previous": "http://host.domain/resource?offset=1&limit=10",
 }
 ```
-### Filtering
 
-- Basic filtering (for `/resource`)
-    - For resources with text, QSP: `search` - partial match, case insensitive
-    - Also allow generic equality filtering, e.g. QSP: `{any_field_on_resource}` - equality only match
-    - Should return a 'filtering details object`
-- Advanced filtering (for `/resource`)
-    - Specialised route: `POST` : `/resource/filter`
-    - Posts & returns a 'filter details object`
-        - any field accepted
-        - basic filter operations:
-            - `less_than`, `less_than_or_equal`, `equal`, `greater_than_or_equal` `greater_than`
-            - `range` : {`from`, `to`, `interval`}
-                - where `interval` has the regex grammar: `/(\(|\[).*,.*(\)|\])/`
-            - `contains`, `starts_with`, `ends_with`
-            - ???`regex`???
-            - `and` (implied) and `or`
-
-```json
-"filter": {
-    "field": {
-        "less_than": "123456",
-        "greater_than": "012345"
-    },
-    "field2": {
-        "range": {
-            "interval": "(123,]"
-        }
-    },
-    "or": [
-        {
-            "field3": {
-                "contains": "Hello"
-            }
-        },
-        {
-            "field3": {
-                "ends_with": "world"
-            }
-        }
-    ]
-}
-```
+### [[Rails-API-Spec:-Filtering]]
