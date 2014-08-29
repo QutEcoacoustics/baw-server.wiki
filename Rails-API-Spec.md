@@ -145,4 +145,25 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 }
 ```
 
+- Projection (for `/resource`)
+    - QSP: `projection_exclude`: comma separated list of resource fields (suggestion, not implemented)
+    - QSP: `projection_include`: comma separated list of resource fields (suggestion, not implemented)
+    - Response should include 'projection details object'
+
+```json
+"projection": {
+    "include": [
+        "(resource field 1)",
+        "(resource field 2)"
+    ]
+}
+
+"projection": {
+    "exclude": [
+        "(resource field 1)",
+        "(resource field 2)"
+    ]
+}
+```
+
 ### [[Rails-API-Spec:-Filtering]]
