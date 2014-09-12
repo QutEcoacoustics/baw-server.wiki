@@ -78,3 +78,6 @@ HAProxy is a free, very fast and reliable solution offering high availability, l
 ---------------
 Phusion Passenger is an application server which can directly integrate into Apache. It is designed to be easy to use, fast, stable and reliable and is used by hundreds of thousands of websites all over the world.
 Phusion Passenger is a so-called polyglot application server because it supports applications written in multiple programming languages. At this time, Ruby and Python are supported.
+
+### Resources
+ - [Production Rails Tuning with Passenger: PassengerMaxProcesses](http://blog.scoutapp.com/articles/2009/12/08/production-rails-tuning-with-passenger-passengermaxprocesses)
