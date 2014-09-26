@@ -56,6 +56,6 @@ Possible options:
 <dd>Guest user for a Project that does not allow anon or logged-in access.</dd>
 <dt>Anonymous: `read`, Logged-In: `none`, Permission: `none`, User: `null`, Result: `read`</dt>
 <dd>Guest user for a Project that gives anon users read access, but logged-in users no access.</dd>
-<dt>Anonymous: `none`, Logged-In: `read`, Permission: `none`, User: `null`, Result: `read`</dt>
+<dt>Anonymous: `none`, Logged-In: `read`, Permission: `none`, User: `null`, Result: `none`</dt>
 <dd>Guest user for a Project that gives anon users no access, but logged-in users read access.</dd>
 </dl>
