@@ -30,42 +30,28 @@ The `write` actions and these special actions:
 
 ## Truth Table
 
-The rows are the items that can be set, the columns specify the settings and result.
+The columns are the items that can be set, the rows specify the combination of settings. 
+
+The project id is always available (as this is what is being checked). 
+
+The user id may be available. If no user is logged in, the user id is `null`.
+
+The Permission level is chosen by selecting the Permission records matching the current user id and current project id, then selecting the record with the highest level. If no Permission records match the current user id and current project id, or the current user id is `null`, then Permission Level is `none` (i.e. Permission level cannot be `null`).
 
 Possible options:
- - Project Anon. Level: `none`, `read`, `write`
- - Project Logged-In Level: `none`, `read`, `write`
- - Permission User Id: `integer` or `null`
- - Permission Project Id:  `integer` or `null`
- - Permission Level: `read`, `write`, `own`
- - Current User:  `integer` or `null`
- - Current Project:  `integer` or `null`
+ - Project Anon. Level
+    - stored: `none`, `read`, `write`
+ - Project Logged-In Level
+    - stored: `none`, `read`, `write`
+ - Permission Level
+    - stored: `read`, `write`, `own`
+    - implicit when no matches from stored: `none`
+ - Current User Id
+    - when logged in: `integer`
+    - when no logged in: `null`
  - Resulting Level: `none`, `read`, `write`, `own`
 
-<table>
-<caption>truth table</caption>
-<thead>
-<tr>
-<th>Project Anon. Level</th>
-<th>Project Logged-In Level</th>
-<th>Permission User Id</th>
-<th>Permission Project Id</th>
-<th>Permission Level</th>
-<th>Current User</th>
-<th>Current Project</th>
-<th>Resulting Level</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<dl>
+<dt>Anonymous: `none`, Logged-In: `none`, Permission: `none`, User: `null`, Result: `none`</dt>
+<dd>Guest user for a Project that does not allow anon or logged-in access.</dd>
+</dl>
