@@ -44,18 +44,123 @@ Possible options:
  - Project Logged-In Level
     - stored: `none`, `read`, `write`
  - Permission Level
-    - stored: `read`, `write`, `own`
+    - when Project and User Id match a stored record: `read`, `write`, `own`
     - implicit when no matches from stored: `none`
  - Current User Id
     - when logged in: `integer`
     - when no logged in: `null`
  - Resulting Level: `none`, `read`, `write`, `own`
 
-<dl>
-<dt>Anonymous: `none`, Logged-In: `none`, Permission: `none`, User: `null`, Result: `none`</dt>
-<dd>Guest user for a Project that does not allow anon or logged-in access.</dd>
-<dt>Anonymous: `read`, Logged-In: `none`, Permission: `none`, User: `null`, Result: `read`</dt>
-<dd>Guest user for a Project that gives anon users read access, but logged-in users no access.</dd>
-<dt>Anonymous: `none`, Logged-In: `read`, Permission: `none`, User: `null`, Result: `none`</dt>
-<dd>Guest user for a Project that gives anon users no access, but logged-in users read access.</dd>
-</dl>
+<table>
+    <thead>
+    <tr>
+        <th>Anonymous Level</th>
+        <th>Logged In Level</th>
+        <th>Permission Level</th>
+        <th>User Id</th>
+        <th>Result</th>
+        <th>Notes</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- guest user -->
+    <tr>
+        <td>none</td>
+        <td>none</td>
+        <td>none</td>
+        <td>null</td>
+        <td>none</td>
+        <td>Guest user for a Project that does not allow anon or logged-in access.</td>
+    </tr>
+    <tr>
+        <td>read</td>
+        <td>none</td>
+        <td>none</td>
+        <td>null</td>
+        <td>read</td>
+        <td>Guest user for a Project that gives anon users read access, but logged-in users no access.</td>
+    </tr>
+    <tr>
+        <td>none</td>
+        <td>read</td>
+        <td>none</td>
+        <td>null</td>
+        <td>none</td>
+        <td>Guest user for a Project that gives anon users no access, but logged-in users read access.</td>
+    </tr>
+    <tr>
+        <td>none</td>
+        <td>none</td>
+        <td>read</td>
+        <td>null</td>
+        <td>none</td>
+        <td>This is not possible.</td>
+    </tr>
+<!-- logged in user -->
+    <tr>
+        <td>none</td>
+        <td>none</td>
+        <td>none</td>
+        <td>1</td>
+        <td>none</td>
+        <td>Logged in user for a Project that does not allow anon or logged-in access, and no recorded Permissions.</td>
+    </tr>
+    <tr>
+        <td>read</td>
+        <td>none</td>
+        <td>none</td>
+        <td>1</td>
+        <td>none</td>
+        <td>Logged in user for a Project that gives anon users read access, but logged-in users no access, and no matching Permission.</td>
+    </tr>
+    <tr>
+        <td>none</td>
+        <td>read</td>
+        <td>none</td>
+        <td>1</td>
+        <td>read</td>
+        <td>Logged in user for a Project that gives anon users no access, but logged-in users read access, and no matching Permission.</td>
+    </tr>
+    <tr>
+        <td>none</td>
+        <td>none</td>
+        <td>read</td>
+        <td>1</td>
+        <td>read</td>
+        <td>Logged in user for a Project that gives anon users no access, logged-in users no access, and there is a matching Permission.</td>
+    </tr>
+<!-- mixtures -->
+    <tr>
+        <td>read</td>
+        <td>write</td>
+        <td>none</td>
+        <td>1</td>
+        <td>write</td>
+        <td>Logged in user for a Project that gives anon users read access, logged-in users write access, and no matching Permission.</td>
+    </tr>
+    <tr>
+        <td>read</td>
+        <td>write</td>
+        <td>none</td>
+        <td>null</td>
+        <td>read</td>
+        <td>Guest user for a Project that gives anon users read access, logged-in users write access, and no matching Permission.</td>
+    </tr>
+    <tr>
+        <td>read</td>
+        <td>write</td>
+        <td>read</td>
+        <td>1</td>
+        <td>write</td>
+        <td>Logged in user for a Project that gives anon users read access, logged-in users write access, and matching Permission.</td>
+    </tr>
+    <tr>
+        <td>read</td>
+        <td>write</td>
+        <td>own</td>
+        <td>1</td>
+        <td>own</td>
+        <td>Logged in user for a Project that gives anon users read access, logged-in users write access, and matching Permission.</td>
+    </tr>
+    </tbody>
+</table>
