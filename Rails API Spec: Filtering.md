@@ -3,7 +3,7 @@
 ## Basic filtering (for `/resource`)
 
  - For resources with text, QSP: `filter_partial_match` - partial match, case insensitive, on all string fields.   
- - There is also  generic equality filtering, e.g. QSP: `filter_{any_field_on_resource}`. 
+ - There is also  generic equality filtering, QSP: `filter_{any_field_on_resource}`. This can be any data type, however for strings it is a case sensitive, entire contents match.
  - Returns a 'filtering details object`
 
 ## Advanced filtering (for `/resource`)
