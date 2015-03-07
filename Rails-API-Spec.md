@@ -134,6 +134,7 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 - Paging (for `/resource`)
     - QSP: `offset` - zero indexed
     - QSP: `limit`
+    - QSP: `disable_paging` - type boolean, default: `false`
     - Response should include 'paging details object'
 
 ```json
