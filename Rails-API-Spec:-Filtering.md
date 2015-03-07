@@ -29,6 +29,10 @@
         - `starts_with`, `not_starts_with` 
         - `ends_with`, `not_ends_with`
         - <s>`regex`</s> (is possible, but not implemented in version 3 of Arel.)
+    - Other available options as in [[Rails-API-Spec]]:
+      - paging
+      - projection
+      - sorting
 
 ## Request
 
