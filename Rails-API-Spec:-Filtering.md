@@ -14,20 +14,24 @@
     - available filter operations:
       - Combinations: `and`, `or`, `not` (when no combinator is given, `and` is assumed)
       - Comparisons: 
-        - `equal`, `eq`, `not_eq`
-        - `not_equal`, `not_eq`
-        - `less_than`, `lt`, `not_lt`
-        - `greater_than`, `gt`, `not_gt`
-        - `less_than_or_equal`, `lteq`, `not_lteq`
-          - `greater_than_or_equal`, `gteq`, `not_gteq`
+        - `eq`, `equal`
+        - `not_eq`, `not_equal`
+        - `lt`, `less_than`
+        - `not_lt`, `not_less_than`
+        - `gt`,`greater_than`
+        - `not_gt`, `not_greater_than`
+        - `lteq`, `less_than_or_equal`
+        - `not_lteq`, `not_less_than_or_equal`
+        - `gteq`, `greater_than_or_equal`
+        - `not_gteq`, `not_greater_than_or_equal`
       - Subsets:
-        - `range`, `not_range`
+        - Ranges: `range`, `in_range`, `not_range`, `not_in_range`
            - `interval` (Uses regex `/(\[|\()(.*),(.*)(\)|\])/` which allows for inclusive or exclusive bounds)
            - `from` and `to`
-        - `in`, `not_in` (array)
-        - `contains`, `not_contains` (case insensitive contents match)
-        - `starts_with`, `not_starts_with` 
-        - `ends_with`, `not_ends_with`
+        - Arrays: `in`, `not_in`
+        - Case insensitive contents match: `contains`, `contain`, `not_contains`, `not_contain`, `does_not_contain`
+        - Starts with: `starts_with`, `start_with`, `not_starts_with`,`not_start_with`, `does_not_start_with`
+        - Ends with: `ends_with`,`end_with`, `not_ends_with`, `not_end_with`, `does_not_end_with`
         - <s>`regex`</s> (is possible, but not implemented in version 3 of Arel.)
     - Other available options as in [[Rails-API-Spec]]:
       - paging
