@@ -38,18 +38,18 @@ Inspired by: https://speakerdeck.com/jeremiahlee/good-to-great-api-design-patter
 
 ## Standard Response format
 
-All API requests should have a standard response format:
+All API requests should have a standard response format. This includes:
+ - named `meta` data objects (described in following sections)
+   - must contain at least `status` and `message` properties.
+ - response `data`, either an array or single object ( [...] | {...} )
 
 ```json
 {
-    // named meta data objects (described in following sections)
     "meta": {
-        "status": 200,   // required
-        "message": "OK", // required
-        ...
-    }
-    // response data, either an array or single object
-    "data" : [...] | {...}
+        "status": 200,
+        "message": "OK"
+    },
+    "data": []
 }
 ```
 ### Errors
@@ -59,12 +59,12 @@ Errors **must**:
 - return an appropriate response code
 - return a content type that matches what was requested
 
-APIs may optionally return an 'error details object':
+APIs may optionally return an 'error details object', which may include links designed to go straight into the page e.g. `<a href="{value}">{key}</a>`:
 
 ```json
 "error": {
     "details": "You aren't allowed access, but you can get permission",
-    "links": { // designed to go straight into the page in an <a href="{value}">{key}</a>
+    "links": { 
         "sign in": "...",
         "request permissions": "...",
         "confirm your account": "..."
@@ -109,40 +109,45 @@ Each of the following is optionally implemented on a standard API endpoint. The 
         - or present with retry html page
     - For API requests
         - Return `retry-after` header
-        - Response should include 'delayed response object`
+        - Response should include 'delayed response object`, which may include an indication of high load
 
 ```json
 "delayed_response": {
     "retry_after": 22.0,
     "average_response_time": 13.0,
-    "current_average_response_time": 25.0 // indicating high load
+    "current_average_response_time": 25.0 
 }
 ```
 
 - Sorting (for `/resource`)
-    - done by querystring
-    - standard QSP: `orderBy=field` and `sort=[desc|asc]`
+    - for query string parameter:
+       - `orderBy`=`<field name>`
+       - `direction`=`[desc|asc]`
     - Response should include 'sorting details object'
 
 ```json
 "sorting": {
     "orderBy": "field",
-    "sort": "desc"
+    "direction": "desc"
 }
 ```
 
 - Paging (for `/resource`)
-    - QSP: `offset` - zero indexed
-    - QSP: `limit`
-    - QSP: `disable_paging` - type boolean, default: `false`
+    - for query string parameters (all optional):
+       - `page` = `<integer greater than 0>` (default 1)
+       - `items` = `<integer greater than 0>` (default 25)
+       - `disable_paging` = `<boolean>` (default `false`, mutually exclusive with `page` and `items`)
     - Response should include 'paging details object'
 
 ```json
-"pagination": {
-    "offset": 0,
-    "limit": 10,
-    "next": "http://host.domain/resource?offset=1&limit=10",
-    "previous": "http://host.domain/resource?offset=1&limit=10",
+"paging": {
+    "page": 1,
+    "items": 25,
+    "total": 262,
+    "max_page": 11,
+    "current": "http:\/\/baw.ecosounds.org\/audio_recordings\/filter?items=25&page=1",
+    "previous": null,
+    "next": "http:\/\/baw.ecosounds.org\/audio_recordings\/filter?items=25&page=2"
 }
 ```
 
