@@ -1,166 +1,351 @@
 # Permissions
 
-This page details the authorisation set-up and possible values for project permissions. Projects are the only model that are assigned permissions. Permissions are specified either on a Project (for anonymous access level and logged-in user access level), or via a Permission record (that includes Project, User, Level). The available access levels are, in order of abilities granted, `none`, `read`, `write`, `own`.
+This page is a formal specification of possible values for project permissions and authorization for the site in general. If behaviour does not match this document it should be considered a bug. 
+
+Projects are the only model/entity that are assigned permissions directly. All authorization happens via one of three paths:
+ - First a user's role is checked
+ - Then any special conditions are processed
+ - Finally, the permissions table is checked. All entities check authorization through relationships to projects. In most cases this means traversing the relational hierarchy up through parent nodes until the Project model is reached.
+ 
+With the exceptions of the special cases in [_Role abilities_](#Role abilities) and [_Special cases_](#Special Cases), all permissions are stored in the `permissions` table. All dynamic permissions (ones that can be changed by the web application) are stored in the `permissions` table. 
 
 ## Permission types
 
+
 ### Anonymous and logged-in access 
-Anonymous and logged-in user access to a Project can be `none`, `read`, `write`. Anonymous and logged-in user access cannot be `own`.
+Anonymous and logged-in user access allow for the concept of _public projects_: projects that users can participate in without being granted explicit access. The `permissions` table stores information for anonymous and logged in access. 
 
 ### Per-user access
-Access specified per user via a Permission can be `read`, `write`, `own`. Per user access cannot be `none`. This is implied through the lack of a specified permission.
+Access specified per user via a permission can be `read`, `write`, or `own`. Per user access cannot be `none`; this is implied through the lack of a specified permission. Per-user access is standard and entries are stored in the the `permissions` table.
 
 ## Permission levels
 
+The available access levels are, in order of abilities granted are: `none`, `read`, `write`, `own`.
+
 ### `none`
-No access to view or modify any part of the `Project`, or the `Sites`, `AudioRecordings`, or other sub-items contained by the site. The existence of the Project should not be available to a user with the `none` access level, except for enabling a user to request additional permissions.
+No access to view or modify any part of the `project`, or any child entity, or other secured entity. 
+
+The existence of the Project should not be available to a user with the `none` access level, except for enabling a user to request additional permissions. This requires the `name` and `id` attributes of the `project` model to be exposed publicly - this exception is listed in the special cases section, see [here](#Special cases). 
 
 ### `read`
-Non-modifying actions can be performed on the Project and all descendants. This includes viewing in lists, viewing details, and viewing and downloading audio/spectrograms/annotations/comments.
+`read` allows all non-modifying abilities/actions to be performed on the `project` and all descendants. This includes viewing lists, viewing details, and viewing/downloading audio/spectrograms/annotations/comments.
 
 ### `write`
-The `read` actions and modifying actions, except for the actions listed in the `own` level. Allowed actions include modifying details for Sites in the Project, creating datasets/annotations/comments.
+`write` includes all the `read` abilities and also includes modifying actions, except for the actions listed in the `own` level. Allowed actions include modifying details for Sites in the Project, creating datasets/annotations/comments.
 
 ### `own`
-The `write` actions and these special actions:
+`own` includes all abilities in the `write` level and these special actions:
  - Change the details of the Project
- - Add and remove Sites for the Project
- - Change Permissions for the Project
+ - ~~Add and remove Sites for the Project~~
+   - **MARK**: if unstruck, would be a breaking change
+ - ~~Change Permissions for the Project~~
+   - **MARK**: if unstruck, would be a breaking change
+ - Change a project's public status 
  - Delete the Project
 
-## Truth Table
+## Roles
 
-The columns are the items that can be set, the rows specify the combination of settings. 
+Roles are special groups users can be a part of. The user's role will determine if the policies set in the `permissions` table are ignored or not. Roles based permissions are not dynamic and are not stored in the `permissions` table.
 
-The project id is always available (as this is what is being checked). 
+The available roles are: `admin`, `user`, `harvester`, and `guest`.
 
-The user id may be available. If no user is logged in, the user id is `null`.
+### User & Guest
 
-The Permission level is chosen by selecting the Permission records matching the current user id and current project id, then selecting the record with the highest level. If no Permission records match the current user id and current project id, or the current user id is `null`, then Permission Level is `none` (i.e. Permission level cannot be `null`).
+The `user` role is the standard role. The `user` role has few special abilities; the bulk of authentication done for the `user` role is done through the permissions subsystem.
 
-Possible options:
- - Project Anon. Level
-    - stored: `none`, `read`, `write`
- - Project Logged-In Level
-    - stored: `none`, `read`, `write`
- - Permission Level
-    - when Project and User Id match a stored record: `read`, `write`, `own`
-    - implicit when no matches from stored: `none`
- - Current User Id
-    - when logged in: `integer`
-    - when no logged in: `null`
- - Resulting Level: `none`, `read`, `write`, `own`
+### Harvester
 
-<table>
-    <thead>
-    <tr>
-        <th>Anonymous Level</th>
-        <th>Logged In Level</th>
-        <th>Permission Level</th>
-        <th>User Id</th>
-        <th>Result</th>
-        <th>Notes</th>
-    </tr>
-    </thead>
-    <tbody>
-    <!-- guest user -->
-    <tr>
-        <td>none</td>
-        <td>none</td>
-        <td>none</td>
-        <td>null</td>
-        <td>none</td>
-        <td>Guest user for a Project that does not allow anon or logged-in access.</td>
-    </tr>
-    <tr>
-        <td>read</td>
-        <td>none</td>
-        <td>none</td>
-        <td>null</td>
-        <td>read</td>
-        <td>Guest user for a Project that gives anon users read access, but logged-in users no access.</td>
-    </tr>
-    <tr>
-        <td>none</td>
-        <td>read</td>
-        <td>none</td>
-        <td>null</td>
-        <td>none</td>
-        <td>Guest user for a Project that gives anon users no access, but logged-in users read access.</td>
-    </tr>
-    <tr>
-        <td>none</td>
-        <td>none</td>
-        <td>read</td>
-        <td>null</td>
-        <td>none</td>
-        <td>This is not possible.</td>
-    </tr>
-<!-- logged in user -->
-    <tr>
-        <td>none</td>
-        <td>none</td>
-        <td>none</td>
-        <td>1</td>
-        <td>none</td>
-        <td>Logged in user for a Project that does not allow anon or logged-in access, and no recorded Permissions.</td>
-    </tr>
-    <tr>
-        <td>read</td>
-        <td>none</td>
-        <td>none</td>
-        <td>1</td>
-        <td>none</td>
-        <td>Logged in user for a Project that gives anon users read access, but logged-in users no access, and no matching Permission.</td>
-    </tr>
-    <tr>
-        <td>none</td>
-        <td>read</td>
-        <td>none</td>
-        <td>1</td>
-        <td>read</td>
-        <td>Logged in user for a Project that gives anon users no access, but logged-in users read access, and no matching Permission.</td>
-    </tr>
-    <tr>
-        <td>none</td>
-        <td>none</td>
-        <td>read</td>
-        <td>1</td>
-        <td>read</td>
-        <td>Logged in user for a Project that gives anon users no access, logged-in users no access, and there is a matching Permission.</td>
-    </tr>
-<!-- mixtures -->
-    <tr>
-        <td>read</td>
-        <td>write</td>
-        <td>none</td>
-        <td>1</td>
-        <td>write</td>
-        <td>Logged in user for a Project that gives anon users read access, logged-in users write access, and no matching Permission.</td>
-    </tr>
-    <tr>
-        <td>read</td>
-        <td>write</td>
-        <td>none</td>
-        <td>null</td>
-        <td>read</td>
-        <td>Guest user for a Project that gives anon users read access, logged-in users write access, and no matching Permission.</td>
-    </tr>
-    <tr>
-        <td>read</td>
-        <td>write</td>
-        <td>read</td>
-        <td>1</td>
-        <td>write</td>
-        <td>Logged in user for a Project that gives anon users read access, logged-in users write access, and matching Permission.</td>
-    </tr>
-    <tr>
-        <td>read</td>
-        <td>write</td>
-        <td>own</td>
-        <td>1</td>
-        <td>own</td>
-        <td>Logged in user for a Project that gives anon users read access, logged-in users write access, and matching Permission.</td>
-    </tr>
-    </tbody>
-</table>
+The `harverster` roles has special access to a small subset of abilities related to ingesting audio data.
+
+### Admin
+
+The `admin` role has access to all abilities including special abilities reserved only for the `admin` role.
+
+# Formal specification
+
+The following section will define formal specifications for the `permissions` table and model.
+These specifications can be used for table `UNIQUE` constraints, model validations, and unit tests.
+
+## Database Schema
+
+### Permissions
+
+```
+CREATE TABLE permissions (
+    id integer NOT NULL,
+    creator_id integer NOT NULL,
+    level character varying NOT NULL,
+    project_id integer NOT NULL,
+    user_id integer,
+    updater_id integer,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
+    allow_logged_in boolean DEFAULT false NOT NULL,
+    allow_anonymous boolean DEFAULT false NOT NULL,
+    CONSTRAINT permissions_exclusive_cols CHECK ((((((user_id IS NOT NULL) AND (NOT allow_logged_in)) AND (NOT allow_anonymous)) OR (((user_id IS NULL) AND allow_logged_in) AND (NOT allow_anonymous))) OR (((user_id IS NULL) AND (NOT allow_logged_in)) AND allow_anonymous)))
+);
+```
+
+The `allow_logged_in` and `allow_anonymous` fields represent a permission that is relevant when a permission for a specific user id cannot be found.
+
+### Users
+
+```
+CREATE TABLE users (
+    id integer NOT NULL,
+    user_name character varying NOT NULL,
+    ...
+    roles_mask integer,
+    ...
+);
+```
+
+## Invariants
+
+Each of these invariants should be unit-tested. Most should be part of the model validations.
+
+### Permissions
+
+#### (A) Level
+
+`¬(level = ∅)` ⇔ `(level IS NOT NULL)`
+
+#### (A2) Level (in database)
+
+`level ∈ {own, write, read}`
+
+#### (B) Project Id
+
+`¬(project_id = ∅)` ⇔ `(project_id IS NOT NULL)`
+
+#### (C) Combination of User Id, Allow Logged In, and Allow Anonymous
+
+This invariant should be a uniqueness constraint applied to the `permissions` table.
+
+- Let `A` := `allow_anonymous`
+- Let `L` := `allow_logged_in`
+- Let `U` := `¬(user_id = ∅)`
+
+`(A ∧ ¬L ∧ ¬U) ∨ (¬A ∧ L ∧ ¬U) ∨ (¬A ∧ ¬L ∧ U)`
+⇔
+`(A AND (NOT L) AND (NOT U)) OR ((NOT A) AND L AND (NOT U)) OR ((NOT A) AND (NOT L) AND U)`
+
+Produces this truth table:
+[![Truth table for invariant C](http://www4c.wolframalpha.com/Calculate/MSP/MSP63122ha65d7h69b721700005ig837fibd65fe2h?MSPStoreType=image/gif&s=17)](http://www.wolframalpha.com/input/?i=(A+%26%26++!L+%26%26++!U)+%7C%7C+(+!A+%26%26+L+%26%26++!U)+%7C%7C+(+!A+%26%26++!L+%26%26+U))
+
+### Users
+
+#### (D) Role
+
+`¬(roles_mask = ∅)` ⇔ `(roles_mask IS NOT NULL)`
+
+#### (D2) Role
+
+`roles_mask ∈ {admin, user, harvester, guest}`
+
+Note: the `guest` value is not a valid value in database. Guest users are not stored in the database. 
+**MARK**: unsure about previous statement 
+
+## Allowed permission combinations
+
+This section defines which permission levels are allowed for each type of user. Types of users are:
+
+ - Let `C1` := Anonymous users ⇔ `(A ∧ ¬L ∧ ¬U)`
+ - Let `C2` := Any logged in user ⇔ `(¬A ∧ L ∧ ¬U)`
+ - Let `C3` := A specific user ⇔ `(¬A ∧ ¬L ∧ U)`
+
+The above definitions are taken from the 3/8 valid combinations from the truth table of [Invariant C](#\(C\) Combination of User Id, Allow Logged In, and Allow Anonymous)
+
+Reminder: if a permission is in the `permission` table, it must be associated with a `project_id`.
+
+**Truth table: Permission levels vs types of users**
+
+|       	| O 	| W 	| R 	| N (implied) 	|
+|-------	|---	|---	|---	|-------------	|
+| **C1** 	| F 	| F 	| T 	|      T      	|
+| **C2** 	| F 	| T 	| T 	|      T      	|
+| **C3** 	| T 	| T 	| T 	|      T      	|
+
+The result of this table is that **9/12** combinations are possible.
+
+### Summarised:
+ 
+- `none` is 
+    - a valid permission level for all user types
+    - is not stored in the database
+    - is implicit if a record is not found
+- Anonymous users 
+    - can have `read` access (only) to a specified project
+    - do not have any write access 
+- Logged in users can have `write` or `read` access (only) to a specified project
+- A specific user can have `own`, `write`, or `read` access to a specified project
+
+
+## Applying authorization
+
+Based on the definitions above there are **9 basic cases** permissions cases to cover.
+
+Additional logic is included for combinations of roles and special permissions.
+
+1. IF `user` is not defined
+    1. Create _guest user_ and set `roles_mask` to `:guest`
+    2. ...continue
+1. IF `user.roles_mask == :admin`
+    1. GRANT access to all [`:admin`, `:harvester`, `:user`] role abilities
+    2. GRANT access to all entity permissions 
+    3. Grant access to all special cases 
+2. IF `user.roles_mask == :harvester`
+    1.  GRANT access to all [`:harvester`] role abilities
+3. IF `user.roles_mask == :user` OR `user.roles_mask == :guest` 
+    1. IF `user.roles_mask == :user`
+        1. GRANT access to all [`:user`] role abilities
+    2. GRANT access to all special cases
+    3. EXECUTE permissions check if needed
+        1. Determine entity's relationship to the `projects` table
+            - Note: permissions table enties only apply to entities
+            - Note: all models should define their relationship to the `projects` entity unless they are covered by a special case
+        2. Query the `permissions` table for any entries relating to the `project`s determined by previous step
+        3. IF no records are found
+            1. RETURN DENY ACCESS (permission level `:none`)
+        2. IF any records are found
+            1. Choose the record with the highest permission level
+            2. RETURN `<<highest_permission_level>>`
+4. ELSE DENY ACCESS
+ 
+If GRANT or DENY is defined for an ability, apply authorization immediately.
+Note: a special case is just an ability that doesn't follow the rules for _role based access_ or _entity based access_.
+
+If a **_permission level_** is returned, apply logic from _entity based access_ section (next section).
+
+## Entity based access
+
+Entities are Ruby on Rails controllers. Controllers typically map 1:1 to an associated model.
+
+There are seven standard actions for a controller. This section defines what the standard permission levels allow for each action.
+
+Actions that are atypical are special cases. A list of special cases are defined in the _special cases_ section.
+
+**Table: permission levels mapped to controller actions. T⇔GRANT, F⇔DENY**
+
+|         	    | :own 	| :write 	| :read 	| :none 	|
+|---------  	|:----:	|:------:	|:-----:	|:-----:	|
+| `index`   	|   T  	|    T   	|   T   	|   F   	|
+| `show`    	|   T  	|    T   	|   T   	|   F   	|
+| `new`     	|   T  	|    T   	|   T   	|   T   	|
+| `create`  	|   T  	|    T   	|   F   	|   F   	|
+| `update`  	|   T  	|    T   	|   F   	|   F   	|
+| `destroy` 	|   T  	|    T   	|   F   	|   F   	|
+| `filter`  	|   T  	|    T   	|   T   	|   F   	|
+
+## Special cases
+
+For each of the special cases listed below, it should be assumed that the standard entity access rules defined in the previous section are in effect, unless overridden here.
+
+### Terminology:
+ - _has :permission_ is used extensively below. This should be read as: the `current_user` has the `:permission` permission. 
+ - _is_guest_ should be read as: the `current_user` has the role `:guest` and is accessing the entity anonymously.
+ - _is_implicit_ should be read as: the `current_user` has the role `:user`  and has implicit (public, no permission record exists _for that user/project combo_) access to the entity.
+ - _user_owned_ should be read as: the current user created this entity (`current_user` EQUAL to `entity.creator_id`).
+    - **MARK**: I'm tired... should modified by be included in the above definition?
+
+### Rules
+
+ - Projects
+     - GRANT `index` and `show` for ANY request but LIMIT attributes to `id` and `name`
+     - On project creation, assign `:own` to the creator
+     - DENY access to `update` or `destroy` UNLESS has `:own`
+ - Permissions
+     - DENY changing `permission.allow_anonymous` or `permission.allow_logged_in` UNLESS has `:own`
+     - DENY access to ALL actions if `is_guest` or `is_implicit`
+ - Sites in Projects
+     - DENY access to ALL actions
+         - NB: essentially a private entity, no API exposed
+ - Sites
+     - IF NOT(`user_owned` OR `current_user` has `:own`)
+         - THEN OBFUSCATE `site.latitude` and `site.longitude` and set `site.location_obfucated` to TRUE
+     - DENY access to `update` or `destroy` UNLESS has `:own` OR `user_owned`
+         - **MARK** this is breaking behaviour
+     - DENY access to `create` if `is_implicit`
+ - Audio Recordings
+     - DENY access to `create`, `update`, and `destroy`
+         - NB: the `harvester` role has special access
+ - Audio Events
+     - ALLOW `index`, `show`, and `filter` for ANY request if `audio_event.is_reference` is TRUE
+         - NB: reference annotations
+ - Audio Event Tags
+     - ALLOW `index`, `show`, and `filter` for ANY request if `audio_event_tags.audio_event.is_reference` is TRUE
+         - NB: reference annotations
+ - Media
+     - ALLOW `show` for ANY request:
+        - IF conditions:
+            - `audio_event_tags.audio_event.is_reference` is TRUE
+            - AND `audio_event_id` QSP is set
+            - AND `(audio_event WHERE audio_events.id = audio_event_id).is_reference` is TRUE
+        - Further restrictions
+            - Allow only 5 seconds +/- `audio_event` start and end times
+        - NB: reference annotations
+ - Tags
+     - ???
+ - Tag Groups
+     - ???
+ - Audio Event Comments
+     - DENY access to `update` and `destroy` UNLESS `user_owned`
+ - Bookmarks
+     - DENY access to ALL actions UNLESS `user_owned`
+         - NB: bookmarks are essentially private
+ - Analysis Jobs
+     - DENY access to `create` IF `is_implicit` or `is_guest`
+     - DENY access to `update` AND `destroy` UNLESS `user_owned`
+ - Analysis Jobs Results
+     - ???
+ - Projects Saved Searches
+     - DENY access to ALL actions
+         - NB: essentially a private entity, no API exposed
+ - Saved Searches
+     - DENY access to `update` AND `destroy` UNLESS `user_owned`
+     - NB: **MARK** open question - are saved searches public?
+ - Scripts
+     - DENY access to `create`, `update`, AND `destroy` actions for ANY request
+ - Users
+     - DENY access to `create`, `update` AND `destroy` actions for ANY request
+     - UNLESS is `user_owned`
+         - Restrict access to sensitive data
+             - White list
+                 - Username
+                 - Picture
+                 - Last seen at
+                 - <<TO DO>>
+     - NB: all the special cases involving creating accounts and changing a profile here are dealt with via Devise and through the `user` role
+ 
+
+## Role abilities
+
+This is an exhaustive list of abilities that are included in roles.
+
+**Roles are applied before permissions!** Thus if any role rule matches here, the entire permission subsystem is skipped.
+
+### Admin
+
+ - GRANT access to ALL abilities (everything!)
+ - GRANT access to special `admin` only pages
+     - Includes
+         - Resque status
+         - Script creation
+         - ...
+
+### Harvester
+
+ - GRANT access to ALL `audio_recording` abilities
+
+### User
+
+ - IF entity is `user_profile` GRANT ACCESS (e.g. `user_profile` is `user_owned`)
+
+### Guest
+
+ - ???
+
+
+
+
+
