@@ -7,7 +7,7 @@ Projects are the only model/entity that are assigned permissions directly. All a
  - Then any special conditions are processed
  - Finally, the permissions table is checked. All entities check authorization through relationships to projects. In most cases this means traversing the relational hierarchy up through parent nodes until the Project model is reached.
  
-With the exceptions of the special cases in [_Role abilities_](#Role abilities) and [_Special cases_](#Special Cases), all permissions are stored in the `permissions` table. All dynamic permissions (ones that can be changed by the web application) are stored in the `permissions` table. 
+With the exceptions of the special cases in [_Role abilities_](#role-abilities) and [_Special cases_](#special-cases), all permissions are stored in the `permissions` table. All dynamic permissions (ones that can be changed by the web application) are stored in the `permissions` table. 
 
 ## Permission types
 
@@ -25,7 +25,7 @@ The available access levels are, in order of abilities granted are: `none`, `rea
 ### `none`
 No access to view or modify any part of the `project`, or any child entity, or other secured entity. 
 
-The existence of the Project should not be available to a user with the `none` access level, except for enabling a user to request additional permissions. This requires the `name` and `id` attributes of the `project` model to be exposed publicly - this exception is listed in the special cases section, see [here](#Special cases). 
+The existence of the Project should not be available to a user with the `none` access level, except for enabling a user to request additional permissions. This requires the `name` and `id` attributes of the `project` model to be exposed publicly - this exception is listed in the special cases section, see [here](#special-cases). 
 
 ### `read`
 `read` allows all non-modifying abilities/actions to be performed on the `project` and all descendants. This includes viewing lists, viewing details, and viewing/downloading audio/spectrograms/annotations/comments.
@@ -130,7 +130,7 @@ This invariant should be a uniqueness constraint applied to the `permissions` ta
 ⇔
 `(A AND (NOT L) AND (NOT U)) OR ((NOT A) AND L AND (NOT U)) OR ((NOT A) AND (NOT L) AND U)`
 
-Produces this truth table:
+Produces this truth table:  
 [![Truth table for invariant C](http://www4c.wolframalpha.com/Calculate/MSP/MSP63122ha65d7h69b721700005ig837fibd65fe2h?MSPStoreType=image/gif&s=17)](http://www.wolframalpha.com/input/?i=(A+%26%26++!L+%26%26++!U)+%7C%7C+(+!A+%26%26+L+%26%26++!U)+%7C%7C+(+!A+%26%26++!L+%26%26+U))
 
 ### Users
@@ -154,7 +154,7 @@ This section defines which permission levels are allowed for each type of user. 
  - Let `C2` := Any logged in user ⇔ `(¬A ∧ L ∧ ¬U)`
  - Let `C3` := A specific user ⇔ `(¬A ∧ ¬L ∧ U)`
 
-The above definitions are taken from the 3/8 valid combinations from the truth table of [Invariant C](#\(C\) Combination of User Id, Allow Logged In, and Allow Anonymous)
+The above definitions are taken from the 3/8 valid combinations from the truth table of [Invariant C](#c-combination-of-user-id-allow-logged-in-and-allow-anonymous) Combination of User Id, Allow Logged In, and Allow Anonymous)
 
 Reminder: if a permission is in the `permission` table, it must be associated with a `project_id`.
 
