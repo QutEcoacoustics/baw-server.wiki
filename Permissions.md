@@ -131,7 +131,7 @@ This invariant should be a uniqueness constraint applied to the `permissions` ta
 `(A AND (NOT L) AND (NOT U)) OR ((NOT A) AND L AND (NOT U)) OR ((NOT A) AND (NOT L) AND U)`
 
 Produces this truth table:  
-[![Truth table for invariant C](http://www4c.wolframalpha.com/Calculate/MSP/MSP63122ha65d7h69b721700005ig837fibd65fe2h?MSPStoreType=image/gif&s=17)](http://www.wolframalpha.com/input/?i=(A+%26%26++!L+%26%26++!U)+%7C%7C+(+!A+%26%26+L+%26%26++!U)+%7C%7C+(+!A+%26%26++!L+%26%26+U))
+[![Truth table for invariant C](./images/InvariantC.gif)](http://www.wolframalpha.com/input/?i=(A+%26%26++!L+%26%26++!U)+%7C%7C+(+!A+%26%26+L+%26%26++!U)+%7C%7C+(+!A+%26%26++!L+%26%26+U))
 
 ### Users
 
