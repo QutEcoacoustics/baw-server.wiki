@@ -126,7 +126,9 @@ This invariant should be a uniqueness constraint applied to the `permissions` ta
 - Let `L` := `allow_logged_in`
 - Let `U` := `¬(user_id = ∅)`
 
-`(A ∧ ¬L ∧ ¬U) ∨ (¬A ∧ L ∧ ¬U) ∨ (¬A ∧ ¬L ∧ U)`
+`A ⊕ L ⊕ U`
+⇔
+`(A ∧ ¬L ∧ ¬U) ∨ (¬A ∧ L ∧ ¬U) ∨ (¬A ∧ ¬L ∧ U)`  
 ⇔
 `(A AND (NOT L) AND (NOT U)) OR ((NOT A) AND L AND (NOT U)) OR ((NOT A) AND (NOT L) AND U)`
 
@@ -187,23 +189,21 @@ Based on the definitions above there are **9 basic cases** permissions cases to 
 
 Additional logic is included for combinations of roles and special permissions.
 
-1. IF `user` is not defined
+1. IF `current_user` is not defined
     1. Create _guest user_ and set `roles_mask` to `:guest`
     2. ...continue
-1. IF `user.roles_mask == :admin`
-    1. GRANT access to all [`:admin`, `:harvester`, `:user`] role abilities
-    2. GRANT access to all entity permissions 
-    3. Grant access to all special cases 
-2. IF `user.roles_mask == :harvester`
-    1.  GRANT access to all [`:harvester`] role abilities
-3. IF `user.roles_mask == :user` OR `user.roles_mask == :guest` 
-    1. IF `user.roles_mask == :user`
+1. IF `current_user.roles_mask == :admin`
+    1. GRANT access to all `:admin` role abilities
+2. IF `current_user.roles_mask == :harvester`
+    1.  GRANT access to all `:harvester` role abilities
+3. IF `current_user.roles_mask == :user` OR `current_user.roles_mask == :guest` 
+    1. IF `current_user.roles_mask == :user`
         1. GRANT access to all [`:user`] role abilities
     2. GRANT access to all special cases
     3. EXECUTE permissions check if needed
         1. Determine entity's relationship to the `projects` table
-            - Note: permissions table enties only apply to entities
-            - Note: all models should define their relationship to the `projects` entity unless they are covered by a special case
+            - NB: permissions table enties only apply to entities
+            - NB: all models should define their relationship to the `projects` entity unless they are covered by a special case
         2. Query the `permissions` table for any entries relating to the `project`s determined by previous step
         3. IF no records are found
             1. RETURN DENY ACCESS (permission level `:none`)
