@@ -13,12 +13,14 @@ With the exceptions of the special cases in [_Role abilities_](#role-abilities) 
 
 
 ### Anonymous and logged-in access 
-Anonymous and logged-in user access allow for the concept of _public projects_: projects that users can participate in without being granted explicit access. The `permissions` table stores information for anonymous and logged in access. 
+Anonymous and logged-in user access allow for the concept of _public projects_: projects that users can participate in without being granted explicit access. The `permissions` table stores information for anonymous and logged in access. Read access for anonymous users does not imply read access for logged in users (but each of those permissions can be explicitly set).
 
 ### Per-user access
 Access specified per user via a permission can be `read`, `write`, or `own`. Per user access cannot be `none`; this is implied through the lack of a specified permission. Per-user access is standard and entries are stored in the the `permissions` table.
 
 ## Permission levels
+
+**Permissions are like ACLs for the project-entity hierarchy**. They are **not** the same as roles. 
 
 The available access levels are, in order of abilities granted are: `none`, `read`, `write`, `own`.
 
@@ -45,7 +47,9 @@ The existence of the Project should not be available to a user with the `none` a
 
 ## Roles
 
-Roles are special groups users can be a part of. The user's role will determine if the policies set in the `permissions` table are ignored or not. Roles based permissions are not dynamic and are not stored in the `permissions` table.
+Roles are special groups users can be a part of. The user's role will determine if the policies set in the `permissions` table are ignored or not. Roles based permissions are not dynamic and are not stored in the `permissions` table. 
+
+**Roles are named lists of special abilities a user has access to**.
 
 The available roles are: `admin`, `user`, `harvester`, and `guest`.
 
@@ -181,6 +185,8 @@ The result of this table is that **9/12** combinations are possible.
     - do not have any write access 
 - Logged in users can have `write` or `read` access (only) to a specified project
 - A specific user can have `own`, `write`, or `read` access to a specified project
+- Clarification: if an anonymous user has read access, it does not automatically imply a logged in user has read access - those permissions can be set separately.
+    - Justification: the _implies_ part, while it makes sense, adds complexity to the rules of the system. We have a strong system already for adding both logged in and anonymous permissions, so we can just add one record for each case, without specifically programming the _implied_ inheritance. 
 
 
 ## Applying authorization
@@ -237,6 +243,9 @@ Actions that are atypical are special cases. A list of special cases are defined
 | `destroy` 	|   T  	|    T   	|   F   	|   F   	|
 | `filter`  	|   T  	|    T   	|   T   	|   F   	|
 
+
+NB: everyone, always has access to the `new` action. This is because `new` only stubs the required fields for an entity that needs to be created. In RESTful terms, it is basically documentation. In Rails views terms, it shows an empty form - that should 403 when submitted. Just because `new` is accessible, it does not mean good UI has to link to it. 
+
 ## Special cases
 
 For each of the special cases listed below, it should be assumed that the standard entity access rules defined in the previous section are in effect, unless overridden here.
@@ -272,6 +281,7 @@ For each of the special cases listed below, it should be assumed that the standa
  - Audio Events
      - ALLOW `index`, `show`, and `filter` for ANY request if `audio_event.is_reference` is TRUE
          - NB: reference annotations
+     - ALLOW `download_annotations` for IF has `:read`
  - Audio Event Tags
      - ALLOW `index`, `show`, and `filter` for ANY request if `audio_event_tags.audio_event.is_reference` is TRUE
          - NB: reference annotations
@@ -303,7 +313,8 @@ For each of the special cases listed below, it should be assumed that the standa
          - NB: essentially a private entity, no API exposed
  - Saved Searches
      - DENY access to `update` AND `destroy` UNLESS `user_owned`
-     - NB: **MARK** open question - are saved searches public?
+     - NB: saved searches are public - they are linked to Projects via `projects_saved_searches` and as  
+       per standard permissions, anyone with `:read` can see saved searches. 
  - Scripts
      - DENY access to `create`, `update`, AND `destroy` actions for ANY request
  - Users
