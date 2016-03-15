@@ -38,11 +38,11 @@ The existence of the Project should not be available to a user with the `none` a
 ### `own`
 `own` includes all abilities in the `write` level and these special actions:
  - Change the details of the Project
- - ~~Add and remove Sites for the Project~~
-   - **MARK**: if unstruck, would be a breaking change
- - ~~Change Permissions for the Project~~
-   - **MARK**: if unstruck, would be a breaking change
- - Change a project's public status 
+ - Add, change, and remove Sites for the Project
+   - NB: breaking change
+ - Change Permissions for the Project
+   - NB: breaking change
+ - Change a project's public status (either _allow anonymous_ or _allow logged in_)
  - Delete the Project
 
 ## Roles
@@ -255,7 +255,7 @@ For each of the special cases listed below, it should be assumed that the standa
  - _is_guest_ should be read as: the `current_user` has the role `:guest` and is accessing the entity anonymously.
  - _is_implicit_ should be read as: the `current_user` has the role `:user`  and has implicit (public, no permission record exists _for that user/project combo_) access to the entity.
  - _user_owned_ should be read as: the current user created this entity (`current_user` EQUAL to `entity.creator_id`).
-    - **MARK**: I'm tired... should modified by be included in the above definition?
+    - Note: this definition does not extent to `entity.updater_id`
 
 ### Rules
 
@@ -263,20 +263,21 @@ For each of the special cases listed below, it should be assumed that the standa
      - GRANT `index` and `show` for ANY request but LIMIT attributes to `id` and `name`
      - On project creation, assign `:own` to the creator
      - DENY access to `update` or `destroy` UNLESS has `:own`
+         - NB: this is breaking behaviour
  - Permissions
-     - DENY changing `permission.allow_anonymous` or `permission.allow_logged_in` UNLESS has `:own`
-     - DENY access to ALL actions if `is_guest` or `is_implicit`
+     - DENY access to ALL actions UNLESS has `:own`
+         - NB: breaking change
+         - NB: includes changing `permission.allow_anonymous` or `permission.allow_logged_in`
  - Sites in Projects
      - DENY access to ALL actions
          - NB: essentially a private entity, no API exposed
  - Sites
-     - IF NOT(`user_owned` OR `current_user` has `:own`)
+     - IF NOT has `:own`
          - THEN OBFUSCATE `site.latitude` and `site.longitude` and set `site.location_obfucated` to TRUE
-     - DENY access to `update` or `destroy` UNLESS has `:own` OR `user_owned`
-         - **MARK** this is breaking behaviour
-     - DENY access to `create` if `is_implicit`
+     - DENY access to `create`, `update` or `destroy` UNLESS has `:own`
+         - NB: this is breaking behaviour
  - Audio Recordings
-     - DENY access to `create`, `update`, and `destroy`
+     - DENY ALL access to `create`, `update`, and `destroy`
          - NB: the `harvester` role has special access
  - Audio Events
      - ALLOW `index`, `show`, and `filter` for ANY request if `audio_event.is_reference` is TRUE
