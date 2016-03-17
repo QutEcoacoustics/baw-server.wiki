@@ -274,6 +274,7 @@ For each of the special cases listed below, it should be assumed that the standa
  - Sites
      - IF NOT has `:own`
          - THEN OBFUSCATE `site.latitude` and `site.longitude` and set `site.location_obfucated` to TRUE
+     - ALLOW `upload_instructions`, `harvest` IF has `:own`
      - DENY access to `create`, `update` or `destroy` UNLESS has `:own`
          - NB: this is breaking behaviour
  - Audio Recordings
