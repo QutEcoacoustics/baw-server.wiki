@@ -172,4 +172,39 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 }
 ```
 
-### [[Rails-API-Spec:-Filtering]]
+### Grouping
+
+- Grouping
+  - In some cases complex representations of a resource need to be represented; this can be done using a nested resource
+    - A nested resource is a sub-resource that is accessible via a path hierarchy. 
+    - The hierarchy can be cyclical and can travel up or down relations.
+  - Grouping of resources _should_ be rare! At time of writing, only one resource needs this definition
+  - A grouping can be exposed via specialized route as a nested resource
+  - For example: `/resource` can be exposed as `/resource/groups`
+  - The `groups` path fragment can be substituted for an appropriate name if needed
+  - For _ordered_ group models in a grouped interface the **models** should expose the following custom attributes:
+    - `is_latest`
+    - `is_original`
+    - ...others?
+  - Grouped endpoints are _read only_. Thus only the following actions are available:
+    - `index`
+    - `filter` (exposed as `/resource/groups/filter`)
+
+Example response:
+```json
+{
+    "meta": {
+        "status": 200,
+        "message": "OK"
+    },
+    "data": [
+        {
+             "group A": [ ... ]
+        },
+        {
+             "group B": [ ... ]
+        }
+    ]
+}
+```
+### [[Rails API Spec   Filtering]]
