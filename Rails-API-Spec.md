@@ -189,6 +189,7 @@ Each of the following is optionally implemented on a standard API endpoint. The 
   - Grouped endpoints are _read only_. Thus only the following actions are available:
     - `index`
     - `filter` (exposed as `/resource/groups/filter`)
+    - `show` with the following route: `/resource/groups/:group_id`
 
 Example response:
 ```json
