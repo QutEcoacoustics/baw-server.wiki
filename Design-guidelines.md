@@ -1,5 +1,11 @@
 # Design guidelines
 
+Casing and terminology are important in this document!
+
+Inspirations:
+- https://github.com/QutBioacoustics/baw-client/issues/260
+- https://github.com/QutBioacoustics/baw-server/issues/275
+
 
 ## Main menu
 
@@ -13,7 +19,7 @@
 - {spacer}
 - Admin menu {if admin}
 - {user name} {user profile picture} / Register
--  Log Out/Log in
+- Log out/Log in
 
 
 Drop down should contain:
@@ -21,9 +27,11 @@ For admin on rails side:
 profile; scripts; orphan sites; user list
 
 ## Secondary menu
+All links on the left will be global unless descending into a hierarchy, in which case contextual navigation links will be shown in groups. Icons will also be added to the left menu.
+Particular focus on not allowing actions in this menu.
 
 - (home) Home
-- (sign-in) Login / (user) My Profile 
+- (sign-in) Log in / (user) My Profile 
 - (user-plus) Register / (square-o) My Annotations
 - (globe) Projects 
 - (server) Audio Analysis
@@ -33,7 +41,7 @@ profile; scripts; orphan sites; user list
 - (bug) Report Problem
 - (line-chart) Website Statistics
 
-## Other icon references
+## Other Icon References
 
 - (bar-chart) visualize (project & site) [new name: _Data Visualisation_]
 - (tag) tags
@@ -42,8 +50,16 @@ profile; scripts; orphan sites; user list
 - (headphones) Any link that takes to a listen page and must have text to say "listen"
 - (map-marker) sites
 - (download) Download 
+- (plus) new item action
+- (table) results / data
+- (file-archive) download zip
 
 ## Casing
 
 - _Title Case_ for all menu items
 - _Sentance case_ for radio items and checkboxes
+
+## Personal Pronouns
+
+- For pages / menu items / actions that apply only to that user use the personal pronoun _My_/_my_
+- For all other items avoid pronouns altogether
