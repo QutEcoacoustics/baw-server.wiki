@@ -33,8 +33,11 @@ Particular focus on not allowing actions in this menu.
 - (home) Home
 - (sign-in) Log in / (user) My Profile 
 - (user-plus) Register / (square-o) My Annotations
-- (globe) Projects 
+- (globe) Projects
+  - Sites
+    - (map-marker) Site
 - (server) Audio Analysis
+  - (tasks) Analysis Job
 - (book) Library
 - (table) Data Request
 - (envelope) Send Audio
