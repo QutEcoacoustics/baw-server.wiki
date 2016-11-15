@@ -55,6 +55,7 @@ Particular focus on not allowing actions in this menu.
 - (download) Download 
 - (plus) new item action
 - (table) results / data
+- (repeat) retry
 - (file-archive) download zip
 
 ## Casing
