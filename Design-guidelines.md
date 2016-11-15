@@ -53,9 +53,12 @@ Particular focus on not allowing actions in this menu.
 - (headphones) Any link that takes to a listen page and must have text to say "listen"
 - (map-marker) sites
 - (download) Download 
-- (plus) new item action
+- (plus) new/add item action
+- (trash) remove/delete item action
 - (table) results / data
 - (repeat) retry
+- (pause) pause
+- ??? resume
 - (file-archive) download zip
 
 ## Casing
