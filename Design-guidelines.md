@@ -64,7 +64,9 @@ Particular focus on not allowing actions in this menu.
 ## Casing
 
 - _Title Case_ for all menu items
-- _Sentance case_ for radio items and checkboxes
+- _Sentance case_ for all action items
+- _Sentance case_ for buttons, radio items, and checkboxes
+- _lower case_ or **<appropriate style>** for anchors. Lower case when in a sentence. An exception to the sentence rule is when the link is a duplicate of a menu item or action - in that case, it should mirror the style of the original for consistency.
 
 ## Personal Pronouns
 
