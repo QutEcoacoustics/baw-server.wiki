@@ -57,8 +57,8 @@ Particular focus on not allowing actions in this menu.
 - (trash) remove/delete item action
 - (table) results / data
 - (repeat) retry
-- (pause) pause
-- ??? resume
+- (pause-circle) pause (non-audio, e.g. jobs)
+- (play-circle) resume (non-audio, e.g. jobs)
 - (file-archive) download zip
 
 ## Casing
