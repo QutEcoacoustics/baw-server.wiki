@@ -213,5 +213,5 @@ Example response:
 Capabilities are defined in the [[API:  Capabilities]] document
 
 
-### [[Rails API Spec   Filtering]]
-Arbitrary filter functions are defined in the [[Rails API Spec   Filtering]] document.
+### [[API: Filtering]]
+Arbitrary filter functions are defined in the [[API: Filtering]] document.
