@@ -1,4 +1,4 @@
-# API Spec
+# API: Spec
 The purpose of this specification is to have a public, reliable, non-generated, document that reliably describes the baw-server rest API.
 
 Previous development efforts left the API with redundancy. This spec defines an ideal state the API should strive to achieve.
@@ -208,4 +208,10 @@ Example response:
     ]
 }
 ```
+
+### Capabilities
+Capabilities are defined in the [[API:  Capabilities]] document
+
+
 ### [[Rails API Spec   Filtering]]
+Arbitrary filter functions are defined in the [[Rails API Spec   Filtering]] document.
