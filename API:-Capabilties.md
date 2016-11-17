@@ -56,26 +56,45 @@ The capabilities object itself is an object hash of _action names_ with metadata
     "can": true
   },
   "update": {
-    "can": true,
-    "reason": "You need to have created this resource to update it"
+    "can": false,
+    "details": "You need to have created this resource to update it",
+    "message": "forbidden"
   },
   "destroy": {
     "can": false,
-    "reason": "You do not have permission to delete this resource"
+    "details": "You do not have permission to delete this resource",
+    "message": "method_not_allowed"
   },
   // non-standard (can vary by resource)
   "pause": {
     "can": false,
-    "reason": "Pausing is not yet implemented"
+    "details": "Pausing is not yet implemented",
+    "message": "not_implemented"
   },
   "resume": {
     "can": false,
-    "reason": "Pausing is not yet implemented"
+    "details": "Pausing is not yet implemented",
+    "message": "not_implemented"
   },
   "retry": {
     "can": false,
-    "reason": "The job must be completed before it can be retried"
+    "details": "The job must be completed before it can be retried",
+    "message": "unprocessable_entity"
   }
 }
 ```
 
+#### Standard actions
+
+The standard actions map to the standard RAILS controller actions of `create`, `update`, and `destroy` and are invoked with the appropriate HTTP verbs.
+
+#### Non-standard actions
+
+Several of our resources include state machines that allow transitions from one state to another on certain conditions. These can be exposed as actions too. We assume the appropriate HTTP verb for updates (`PUT` or `PATCH`) are used.
+
+#### Fields
+
+- `can`: Whether or not this action is currently allowed
+- `details`: (optional if `can == true`) A short reason that can be shown to the user if an action is not available. In some UI patterns, it is useful to show unavailable actions rather than simply hiding them.
+- `message`: (optional if `can == true`, **[should implement?]**) A machine to machine tag indicating the broad categorical reason for the state of the `can` attribute.
+  - e.g. `not_implemented`, `forbidden`, `unauthorized`, `precondition_failed`
