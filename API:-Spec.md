@@ -210,7 +210,7 @@ Example response:
 ```
 
 ### Capabilities
-Capabilities are defined in the [[API:  Capabilities]] document
+Capabilities are defined in the [[API: Capabilties]] document
 
 
 ### [[API: Filtering]]
