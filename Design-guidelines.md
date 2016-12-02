@@ -71,4 +71,5 @@ Particular focus on not allowing actions in this menu.
 ## Personal Pronouns
 
 - For pages / menu items / actions that apply only to that user use the personal pronoun _My_/_my_
+- Avoid gendered pronouns. If needed use _they_/_their_
 - For all other items avoid pronouns altogether
