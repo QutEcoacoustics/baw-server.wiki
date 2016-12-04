@@ -38,6 +38,7 @@
       - projection
       - sorting
     - The values that can be provided to each filter operation are not precisely defined, but should be a string, number, null/nil, or true/false. Anything else may produce unexpected results.
+
 ## Request
 
     POST /audio_recordings/filter?filter_notes=hello&filter_channels=28&filter_partial_match=testing_testing
