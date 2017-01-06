@@ -48,7 +48,25 @@ Particular focus on not allowing actions in this menu.
 
 - (bar-chart) visualize (project & site) [new name: _Data Visualisation_]
 - (tag) tags
-- (square-o) annotations
+- (square-o/th-large) annotations
+  - 
+  ```
+    .fa-baw-annotation {
+      &:before {
+        content: $fa-var-square-o;
+        position: relative;
+        margin-left: 0.25em;
+      }
+    
+      &:after {
+        content: $fa-var-th-large;
+        font-size: (2/3) * 100%;
+        position: relative;
+        top: -2px;
+        left: calc(-1em - (1/3 * 1px));
+      }
+    }
+  ```
 - (play) Only used when immediate audio is played 
 - (headphones) Any link that takes to a listen page and must have text to say "listen"
 - (map-marker) sites
