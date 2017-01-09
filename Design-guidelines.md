@@ -71,7 +71,9 @@ Particular focus on not allowing actions in this menu.
 - (headphones) Any link that takes to a listen page and must have text to say "listen"
 - (map-marker) sites
 - (download) Download 
-- (plus) new/add item action
+- (plus) new/add/create item action, also: add list item
+- (minus) remove/delete item from list
+- (edit) edit/change item action
 - (trash) remove/delete item action
 - (table) results / data
 - (repeat) retry
