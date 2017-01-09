@@ -32,9 +32,9 @@ Particular focus on not allowing actions in this menu.
 
 - (home) Home
 - (sign-in) Log in / (user) My Profile 
-- (user-plus) Register / (square-o) My Annotations
+- (user-plus) Register / (\<custom annotation item\>) My Annotations
 - (globe) Projects
-  - Sites
+  - (folder-open) Project
     - (map-marker) Site
 - (server) Audio Analysis
   - (tasks) Analysis Job
@@ -49,7 +49,7 @@ Particular focus on not allowing actions in this menu.
 - (bar-chart) visualize (project & site) [new name: _Data Visualisation_]
 - (tag) tags
 - (square-o/th-large) annotations
-  - 
+  
   ```
     .fa-baw-annotation {
       &:before {
@@ -89,5 +89,5 @@ Particular focus on not allowing actions in this menu.
 ## Personal Pronouns
 
 - For pages / menu items / actions that apply only to that user use the personal pronoun _My_/_my_
-- Avoid gendered pronouns. If needed use _they_/_their_
-- For all other items avoid pronouns altogether
+- Avoid pronouns altogether.
+- If pronouns are used, do not use gendered pronouns. Use _they_/_their_
