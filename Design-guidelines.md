@@ -46,7 +46,7 @@ Particular focus on not allowing actions in this menu.
 
 ## Other Icon References
 
-- (bar-chart) visualize (project & site) [new name: _Data Visualisation_]
+- (map) visualize (project & site) [new name: _Explore audio_]
 - (tag) tags
 - (square-o/th-large) annotations
   
@@ -68,7 +68,7 @@ Particular focus on not allowing actions in this menu.
     }
   ```
 - (play) Only used when immediate audio is played 
-- (headphones) Any link that takes to a listen page and must have text to say "listen"
+- (headphones) Any link that takes to a listen page and must have text to say "listen"/"listen to audio"
 - (map-marker) sites
 - (download) Download 
 - (plus) new/add/create item action, also: add list item
