@@ -8,5 +8,13 @@ A diagram of the schema is found here: https://www.lucidchart.com/invitations/ac
 
 One important use for datasets will be for citizen science projects. A citizen science project will be associated with a dataset. The dataset will define which segments of audio are shown to citizen scientists. The schema diagram also includes the proposed schema for citizen science (in green), although at the time of writing this is still in draft and subject to change. 
 
+*Datasets for history tracking*
+
+There will be a dataset called "default". Most or all user interactions with any audio will be saved via this default dataset. For example, when a user views a section of audio on the listen page, that segment of audio will be added (if not already there) as a dataset item to the default dataset, and a "played" progress_event will be associated with it. 
+
+Details
+ - users will be able to request arbitrary start and end times for the audio that they listen to. If, for example, they listen from 300 to 330, and this is added a dataset item, and then the later listen to 310 to 320, should this be stored as a new (overlapping) dataset item?
+
+
 
 
