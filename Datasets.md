@@ -1,5 +1,3 @@
-*Purpose*
-
 The role of datasets is to group arbitrary segments of audio. This audio could belong to different audio recordings, sites or even projects. It will allow a history of when these segments of audio have been viewed, played or annotated. 
 
 *Schema*
