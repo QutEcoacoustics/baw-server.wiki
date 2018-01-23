@@ -22,7 +22,7 @@ Details
 
 ## Immutability
 - Datasets can have their name and description edited. They should therefore store the updated_at time and updater id.
-- Datasets are not deletable. Progress events will be associated with dataset_items and rather than have to consider the implications of cascading the delete all through all the dependents, it will be better just to have datasets live forever once created. We envisage their being a few large datasets, which means that there should be no great need to clear away old unused datasets. 
+- Datasets are not deletable. Progress events will be associated with dataset_items and rather than have to consider the implications of cascading the delete all through all the dependents, it will be better just to have datasets live forever once created. We envisage there being a few large datasets, which means that there should be no great need to clear away old unused datasets. 
 - Progress events are not updatable or deletable. They record an event that happened at one moment in time, and therefore it is conceptually incorrect to allow them to be modified. 
 - For simplicity, dataset items will initially be immutable and non-deletable. It is foreseeable that the requirement to remove dataset items from a dataset may arise. For example, the dataset items of a citizen science project may be deemed to be irrelevant to the project after they have been added. This situation would also occur for most other applications of datasets other than the default history tracking dataset. 
 
