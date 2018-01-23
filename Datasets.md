@@ -10,13 +10,16 @@ One important use for datasets will be for citizen science projects. A citizen s
 
 Citizen-scientist's responses will not be saved as progress progress events, but will be instead be saved elsewhere. Progress events may eventually be used by the algorithm that selects dataset items to be shown to citizen scientists. 
 
-# Datasets for history tracking
+# "Default" dataset for history tracking
 
 There will be a dataset called "default". Most or all user interactions with any audio will be saved via this default dataset. For example, when a user views a section of audio on the `/listen` page, that segment of audio will be added (if not already there) as a dataset item to the default dataset, and a `"played"` `progress_event` will be associated with it. 
 
 Details
- - users will be able to request arbitrary start and end times for the audio that they listen to. If, for example, they listen from 300 to 330, and this is added a dataset item, and then the later listen to 310 to 320, should this be stored as a new (overlapping) dataset item?
+- The default dataset will have items added to it as needed when users browse through audio on the `/listen` page. Currently there are no other pages in baw-client that will result in additions to the default dataset. Listening to audio in the annotation library will not be recorded as progress events, and citizen science projects will have their own dedicated datasets. 
+- Dataset items should be uniquely identifiable on the tuple audio_recording_id, start_offset and end_offset. That is, if a user visits the same audio segment twice, they will create two sets of progress_events, but they will be associated with the same dataset_item in the default dataset. Therefore, the process by which dataset_items and progress_events are added for browsing history must check for an existing dataset_item before adding the new item. This should not slow down the response for audio, since the api requests for progress_events will be made asynchronously by the client after any media responses. 
+- users are able to request arbitrary start and end times for the audio that they listen to. If, for example, they listen from 300 to 330, and this is will result in the creation of a dataset item and associated progress event(s). If they then later listen to 310 to 320, this will be stored as a new (overlapping) dataset item. 
   > (_"ooooohhhoooohhooo", ghost in the machine here_: we original supported the notion of compacting overlapping segments, however, I think this is now a very complex implementation. We'll stick to the notion that `progress_events` are an event stream (thus are always distinct). If we want to produce aggregate reports, we'll do that (and deal with the problems) later on.)
+
 
 # Implementation specifics
 
