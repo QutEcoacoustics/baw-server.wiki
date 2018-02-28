@@ -39,8 +39,7 @@ The following permissions only apply to non-admins, as admins have full access.
 ### Datasets endpoints
 
 - `Index` and `Filter`:
-  - Any user including guest can request index or filter, but
-  - the only datasets that are returned are those that were created by the logged in user.  
+  - Any user including guest can request index or filter 
 - `Show`: 
   - Any logged in user can view any dataset. 
 - `Create` and `Update`: 
@@ -53,10 +52,12 @@ The following permissions only apply to non-admins, as admins have full access.
   - Any user including guest can request the index or filter
   - Dataset items will only be included in the results if the user has read access on them via dataset item ->  audio_recording -> site -> project
   - If the user doesn’t have permission on any of the matching dataset items, they will get a zero item count
+- `new` 
+  - any logged in user can access new
 - `Show`:
   - As with index filter, users can only view a dataset item if its audio recording is associated with a project that the user has permission for.
   - If they don’t have permission for it, the response is forbidden
-- `New`, `Create`, `update` and `delete`
+- `Create`, `update` and `delete`
   - Only admins can create or update, delete dataset items.
 
 
