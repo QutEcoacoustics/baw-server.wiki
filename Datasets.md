@@ -28,7 +28,7 @@ Details
 - Datasets are not deletable. Progress events will be associated with dataset_items and rather than have to consider the implications of cascading the delete all through all the dependents, it will be better just to have datasets live forever once created. We envisage there being a few large datasets, which means that there should be no great need to clear away old unused datasets. 
 - Progress events are not updatable or deletable. They record an event that happened at one moment in time, and therefore it is conceptually incorrect to allow them to be modified. 
 - Dataset items will be mutable, with the intention that their creator may want to amend them with a correction soon after creation. It is undesirable for a dataset item to be updated after a progress event has been associated with it. Therefore the condition of updating is that the dataset item has no child progress events. 
-- Dataset items will be soft-deletable. It may be required for a dataset item to be removed from a dataset, however it will not be removed from the database altogether, but rather 'archived' in the form of a soft-delete.  This allows any associated progress events associated to be maintained. 
+- Dataset items are deletable.  This will cascade to children, e.g. progress items. 
 
 ## Endpoints and permissions
 
@@ -38,10 +38,9 @@ The following permissions only apply to non-admins, as admins have full access.
 
 ### Datasets endpoints
 
-- `Index` and `Filter`:
-  - Any user including guest can request index or filter 
-- `Show`: 
-  - Any logged in user can view any dataset. 
+- `Index`, `Filter` and `Show`:
+  - Any user including guest
+  - There are no permissions defined for datasets, so all users see all datasets
 - `Create` and `Update`: 
   - Any logged in user can create a dataset. 
   - Only the creator can update a dataset. 
