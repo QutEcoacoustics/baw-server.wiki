@@ -71,5 +71,5 @@ The following permissions only apply to non-admins, as admins have full access.
   - If they don’t have permission for it, the response is forbidden
 - `create`
   - Users can create a progress event for any dataset_item that they have read access on. 
-`update` and `delete`
+- `update` and `delete`
   - Only admins can update or delete progress events.
