@@ -38,25 +38,38 @@ The following permissions only apply to non-admins, as admins have full access.
 
 ### Datasets endpoints
 
-- `Index`, `Filter` and `Show`:
+- `index`, `filter` and `show`:
   - Any user including guest
   - There are no permissions defined for datasets, so all users see all datasets
-- `Create` and `Update`: 
+- `create` and `update`: 
   - Any logged in user can create a dataset. 
   - Only the creator can update a dataset. 
 - Note: there is no destroy action 
 
 ### Dataset items
-- `Index` and `filter`
+- `index` and `filter`
   - Any user including guest can request the index or filter
   - Dataset items will only be included in the results if the user has read access on them via dataset item ->  audio_recording -> site -> project
   - If the user doesn’t have permission on any of the matching dataset items, they will get a zero item count
 - `new` 
   - any logged in user can access new
-- `Show`:
+- `show`:
   - As with index filter, users can only view a dataset item if its audio recording is associated with a project that the user has permission for.
   - If they don’t have permission for it, the response is forbidden
 - `Create`, `update` and `delete`
   - Only admins can create or update, delete dataset items.
+  - The exception to this is for the Default Dataset. Any user can create a dataset item in the default dataset as long as they have read access on the dataset item's audio recording.
 
-
+### Progress Events
+- `index` and `filter`
+  - Any user including guest can request the index or filter
+  - Progress Events will only be included in the results if the user has read access on them via progress event -> dataset item ->  audio_recording -> site -> project
+- `new` 
+  - any logged in user can access new
+- `show`:
+  - As with index and filter, users can only view a progress event if its dataset item is associated with a project that the user has permission for.
+  - If they don’t have permission for it, the response is forbidden
+- `create`
+  - Users can create a progress event for any dataset_item that they have read access on. 
+`update` and `delete`
+  - Only admins can update or delete progress events.
