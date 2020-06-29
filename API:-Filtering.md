@@ -15,7 +15,9 @@
       - Combinations: `and`, `or`, `not` (when no combinator is given, `and` is assumed)
       - Comparisons: 
         - `eq`, `equal`
+            - for json/jsonb columns provide a object to compare
         - `not_eq`, `not_equal`
+            - for json/jsonb columns provide a object to compare
         - `lt`, `less_than`
         - `not_lt`, `not_less_than`
         - `gt`,`greater_than`
@@ -30,6 +32,7 @@
            - `from` and `to`
         - Arrays: `in`, `not_in`
         - Case insensitive contents match: `contains`, `contain`, `not_contains`, `not_contain`, `does_not_contain`
+            - for json/jsonb columns provide a json like string fragment to search for
         - Starts with: `starts_with`, `start_with`, `not_starts_with`,`not_start_with`, `does_not_start_with`
         - Ends with: `ends_with`,`end_with`, `not_ends_with`, `not_end_with`, `does_not_end_with`
         - Regular expressions: `regex`, `regex_match`, `matches`, `not_regex`, `not_regex_match`. `does_not_match`, `not_match`
