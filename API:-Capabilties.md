@@ -34,7 +34,7 @@ Capabilities are **not included by default** in the `meta` object and must be en
 
 ### Capabilities Object Definition
 
-In a `GET` request, a capabilities object is inserted in the `meta` object as so:
+In a `GET` (or a `#filter` `POST`) request, a capabilities object is inserted in the `meta` object as so:
 
 ```json
 {
