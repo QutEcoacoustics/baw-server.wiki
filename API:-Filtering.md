@@ -2,45 +2,48 @@
 
 ## Basic filtering (for `/resource`)
 
- - For resources with text, QSP: `filter_partial_match` - partial match, case insensitive, on all string fields.   
- - There is also  generic equality filtering, QSP: `filter_{any_field_on_resource}`. This can be any data type, however for strings it is a case sensitive, entire contents match.
- - Returns a 'filtering details object`
+- For resources with text, QSP: `filter_partial_match` - partial match, case insensitive, on all string fields.
+- There is also generic equality filtering, QSP: `filter_{any_field_on_resource}`. This can be any data type, however for strings it is a case sensitive, entire contents match.
+- Returns a 'filtering details object`
 
 ## Advanced filtering (for `/resource`)
-  - Specialised route: `POST` : `/resource/filter`
-  - Inspired by [elastic search filters](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/query-dsl-filters.html)
-  - Posts & returns a 'filter details object`
-    - any field accepted
-    - available filter operations:
-      - Combinations: `and`, `or`, `not` (when no combinator is given, `and` is assumed)
-      - Comparisons: 
-        - `eq`, `equal`
-            - for json/jsonb columns provide a object to compare
-        - `not_eq`, `not_equal`
-            - for json/jsonb columns provide a object to compare
-        - `lt`, `less_than`
-        - `not_lt`, `not_less_than`
-        - `gt`,`greater_than`
-        - `not_gt`, `not_greater_than`
-        - `lteq`, `less_than_or_equal`
-        - `not_lteq`, `not_less_than_or_equal`
-        - `gteq`, `greater_than_or_equal`
-        - `not_gteq`, `not_greater_than_or_equal`
-      - Subsets:
-        - Ranges: `range`, `in_range`, `not_range`, `not_in_range`
-           - `interval` (Uses regex `/(\[|\()(.*),(.*)(\)|\])/` which allows for inclusive or exclusive bounds)
-           - `from` and `to`
-        - Arrays: `in`, `not_in`
-        - Case insensitive contents match: `contains`, `contain`, `not_contains`, `not_contain`, `does_not_contain`
-            - for json/jsonb columns provide a json like string fragment to search for
-        - Starts with: `starts_with`, `start_with`, `not_starts_with`,`not_start_with`, `does_not_start_with`
-        - Ends with: `ends_with`,`end_with`, `not_ends_with`, `not_end_with`, `does_not_end_with`
-        - Regular expressions: `regex`, `regex_match`, `matches`, `not_regex`, `not_regex_match`. `does_not_match`, `not_match`
-    - Other available options as in [[API:-Spec]]:
-      - paging
-      - projection
-      - sorting
-    - The values that can be provided to each filter operation are not precisely defined, but should be a string, number, null/nil, or true/false. Anything else may produce unexpected results.
+
+- Specialised route: `POST` : `/resource/filter`
+- Inspired by [elastic search filters](http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/query-dsl-filters.html)
+- Posts & returns a 'filter details object`
+  - any field accepted
+  - some associations accepted depending on the model
+    - This follows the doted notation as follows: `plural_model_name.model_parameter: Combination or Comparison or Subset`
+  - available filter operations:
+    - Combinations: `and`, `or`, `not` (when no combinator is given, `and` is assumed)
+    - Comparisons:
+      - `eq`, `equal`
+        - for json/jsonb columns provide a object to compare
+      - `not_eq`, `not_equal`
+        - for json/jsonb columns provide a object to compare
+      - `lt`, `less_than`
+      - `not_lt`, `not_less_than`
+      - `gt`,`greater_than`
+      - `not_gt`, `not_greater_than`
+      - `lteq`, `less_than_or_equal`
+      - `not_lteq`, `not_less_than_or_equal`
+      - `gteq`, `greater_than_or_equal`
+      - `not_gteq`, `not_greater_than_or_equal`
+    - Subsets:
+      - Ranges: `range`, `in_range`, `not_range`, `not_in_range`
+        - `interval` (Uses regex `/(\[|\()(.*),(.*)(\)|\])/` which allows for inclusive or exclusive bounds)
+        - `from` and `to`
+      - Arrays: `in`, `not_in`
+      - Case insensitive contents match: `contains`, `contain`, `not_contains`, `not_contain`, `does_not_contain`
+        - for json/jsonb columns provide a json like string fragment to search for
+      - Starts with: `starts_with`, `start_with`, `not_starts_with`,`not_start_with`, `does_not_start_with`
+      - Ends with: `ends_with`,`end_with`, `not_ends_with`, `not_end_with`, `does_not_end_with`
+      - Regular expressions: `regex`, `regex_match`, `matches`, `not_regex`, `not_regex_match`. `does_not_match`, `not_match`
+  - Other available options as in [[API:-Spec]]:
+    - paging
+    - projection
+    - sorting
+  - The values that can be provided to each filter operation are not precisely defined, but should be a string, number, null/nil, or true/false. Anything else may produce unexpected results.
 
 ## Request
 
@@ -71,6 +74,9 @@
             "range":{
                "interval":"[123, 128]"
             }
+         },
+         "audio_events.creator_id": {
+           "greater_than": 10
          },
          "or":{
             "duration_seconds":{
@@ -130,36 +136,36 @@
 
 ```SQL
 SELECT
-"audio_recordings"."recorded_date", "audio_recordings"."site_id", 
-"audio_recordings"."duration_seconds", "audio_recordings"."media_type" 
-FROM "audio_recordings" 
-WHERE ("audio_recordings"."deleted_at" IS NULL) 
-AND ("audio_recordings"."site_id" < 123456 
-AND "audio_recordings"."site_id" > 9876 
-AND "audio_recordings"."site_id" IN (1,2,3) 
-AND "audio_recordings"."site_id" >= 100 
-AND "audio_recordings"."site_id" < 200 
-AND "audio_recordings"."status" >= 4567 
-AND "audio_recordings"."status" ILIKE '%containtext%' 
-AND "audio_recordings"."status" ILIKE 'startswithtext%' 
-AND "audio_recordings"."status" ILIKE '%endswithtext' 
-AND "audio_recordings"."status" >= '123' 
-AND "audio_recordings"."status" <= '128' 
-AND ("audio_recordings"."duration_seconds" != 40 
-OR NOT ("audio_recordings"."channels"<=9999))) 
-AND (((((((("audio_recordings"."recorded_date" ILIKE '%Hello%' 
-OR "audio_recordings"."media_type" ILIKE '%world') 
-OR "audio_recordings"."duration_seconds" = 60) 
-OR "audio_recordings"."duration_seconds" <= 70) 
-OR "audio_recordings"."duration_seconds" = 50) 
-OR "audio_recordings"."duration_seconds" >= 80) 
-OR "audio_recordings"."channels" = 1) 
-OR "audio_recordings"."channels" <= 8888)) 
-AND ( NOT ("audio_recordings"."duration_seconds" != 140)) 
-AND (("audio_recordings"."media_type" ILIKE '%testing_testing%' 
-OR "audio_recordings"."status" ILIKE '%testing_testing%')) 
-AND ("audio_recordings"."status" = 'hello' 
-AND "audio_recordings"."channels" = 28) 
+"audio_recordings"."recorded_date", "audio_recordings"."site_id",
+"audio_recordings"."duration_seconds", "audio_recordings"."media_type"
+FROM "audio_recordings"
+WHERE ("audio_recordings"."deleted_at" IS NULL)
+AND ("audio_recordings"."site_id" < 123456
+AND "audio_recordings"."site_id" > 9876
+AND "audio_recordings"."site_id" IN (1,2,3)
+AND "audio_recordings"."site_id" >= 100
+AND "audio_recordings"."site_id" < 200
+AND "audio_recordings"."status" >= 4567
+AND "audio_recordings"."status" ILIKE '%containtext%'
+AND "audio_recordings"."status" ILIKE 'startswithtext%'
+AND "audio_recordings"."status" ILIKE '%endswithtext'
+AND "audio_recordings"."status" >= '123'
+AND "audio_recordings"."status" <= '128'
+AND ("audio_recordings"."duration_seconds" != 40
+OR NOT ("audio_recordings"."channels"<=9999)))
+AND (((((((("audio_recordings"."recorded_date" ILIKE '%Hello%'
+OR "audio_recordings"."media_type" ILIKE '%world')
+OR "audio_recordings"."duration_seconds" = 60)
+OR "audio_recordings"."duration_seconds" <= 70)
+OR "audio_recordings"."duration_seconds" = 50)
+OR "audio_recordings"."duration_seconds" >= 80)
+OR "audio_recordings"."channels" = 1)
+OR "audio_recordings"."channels" <= 8888))
+AND ( NOT ("audio_recordings"."duration_seconds" != 140))
+AND (("audio_recordings"."media_type" ILIKE '%testing_testing%'
+OR "audio_recordings"."status" ILIKE '%testing_testing%'))
+AND ("audio_recordings"."status" = 'hello'
+AND "audio_recordings"."channels" = 28)
 ORDER BY "audio_recordings"."duration_seconds" DESC
 LIMIT 10 OFFSET 0
 ```
