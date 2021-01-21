@@ -76,7 +76,7 @@ This page will define rules, show examples, and present a new system for classif
 | overlapping            | general     | general                | FALSE        | FALSE   |                     |
 | Cockatoo               | common      | common_family          | TRUE         | FALSE   | Family name         |
 | Koala                  | common      | common_species         | TRUE         | FALSE   | Species common name |
-| Phascolarctos cinereus | scientific  | scientific_species     | TRUE         | FALSE   | Species latin name  |
+| Phascolarctos cinereus | scientific  | scientific_species     | TRUE         | FALSE   | Species scientific name  |
 | Yellow Robin           | common      | common_genus           | TRUE         | FALSE   |                     |
 | Eastern Yellow Robin   | common      | common_species         | TRUE         | FALSE   |                     |
 | Esopaltria australis   | scientific  | scientific_species     | TRUE         | FALSE   |                     |
