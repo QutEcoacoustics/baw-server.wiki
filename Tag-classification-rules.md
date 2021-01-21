@@ -65,7 +65,7 @@ This page will define rules, show examples, and present a new system for classif
 
 ## Examples
 
-| Text                   | type_of_tag | [Proposal] type_of_tag | is_taxanomic | retired | Notes               |
+| `text`                 | `type_of_tag` | [Proposal] `type_of_tag` | `is_taxanomic` | `retired` | My Notes               |
 |------------------------|-------------|------------------------|--------------|---------|---------------------|
 | Car                    | general     | general                | FALSE        | FALSE   |                     |
 | wind                   | general     | general                | FALSE        | FALSE   |                     |
