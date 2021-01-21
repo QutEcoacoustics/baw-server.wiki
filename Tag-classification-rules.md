@@ -85,3 +85,14 @@ This page will define rules, show examples, and present a new system for classif
 | faiy_wren_4            | common      | common_species         | TRUE         | TRUE    |                     |
 | chair                  | looks_like  | looks_like             | FALSE        | FALSE   |                     |
 | chainsaw               | sounds_like | sounds_like            | FALSE        | FALSE   |                     |
+
+## A note on relationships
+
+This document is about classifying a tag's text and not establishing a relationship between tags.
+
+However, we do see value in establishing relationships to other tags. Linking tags will happen
+through the `tag_groups` table. Groups are any grouping of tags that are useful. Groups are not
+exhaustive (do not need to include every tag semantically defined by the group name).
+
+Examples of groupings follow:
+- `group:parrots` *could* include `tag:parrot:common_order`. `tag:cockatoo:common_family`, `tag:Cacatua:scientific_genus`, `tag:little corella:common_species`, `tag:Cacatua sanguinea:scientific_species`
