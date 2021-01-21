@@ -81,7 +81,7 @@ This page will define rules, show examples, and present a new system for classif
 | Eastern Yellow Robin   | common      | common_species         | TRUE         | FALSE   |                     |
 | Esopaltria australis   | scientific  | scientific_species     | TRUE         | FALSE   |                     |
 | Corella sp             | common      | common_genus           | TRUE         | FALSE   | an example of bad user-input data (the `sp`)|
-| corella_sp             | common      | common_species         | TRUE         | TRUE    | underscore delimitted tags are deprecated |
+| corella_sp             | common      | common_genus           | TRUE         | TRUE    | underscore delimitted tags are deprecated |
 | faiy_wren_4            | common      | common_species         | TRUE         | TRUE    | underscore delimitted tags are deprecated |  
 | chair                  | looks_like  | looks_like             | FALSE        | FALSE   |                     |
 | chainsaw               | sounds_like | sounds_like            | FALSE        | FALSE   |                     |
