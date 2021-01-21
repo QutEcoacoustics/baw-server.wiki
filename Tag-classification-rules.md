@@ -33,7 +33,7 @@ This page will define rules, show examples, and present a new system for classif
         - `common_family`
         - `common_genus`
         - `common_species`
-    - [Proposal] The following classifications replace the `common` tag and additionally describe the taxonomic rank of the tag:
+    - [Proposal] The following classifications replace the `scientific` tag and additionally describe the taxonomic rank of the tag:
         - `scientific_domain`
         - `scientific_kingdom`
         - `scientific_phylum`
