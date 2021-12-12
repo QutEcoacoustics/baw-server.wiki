@@ -1,4 +1,4 @@
-# API: Capabilities [PROPOSAL]
+# API: Capabilities
 
 Capabilities are a method for the server to define what actions are available to the current user.
 
@@ -15,7 +15,7 @@ We currently have no real solution and thus by default are using option 1. As I 
 
 ### Requesting capabilities
 
-#### OPTIONS
+#### ~~OPTIONS~~
 Capabilities are theoretically supported by the HTTP `OPTIONS` verb. For any resource in the API a:
 
 ```
@@ -30,7 +30,7 @@ request should return a list of available HTTP verbs in the `Allow` header and a
 
 Instead, we will package capabilities into the `meta` object returned for ANY `GET` request (see the [[API: Spec]] document). This also has the advantage of reducing the number of HTTP requests required.
 
-Capabilities are **not included by default** in the `meta` object and must be enabled with either an `include_capabilities` query string parameter or a `BAW-Include-Capabilities` HTTP header.
+Capabilities are **~~not~~ included by default** in the `meta` object ~~and must be enabled with either an `include_capabilities` query string parameter or a `BAW-Include-Capabilities` HTTP header~~. TODO: default inclusion or exclusion of capabilities in the meta header is going through a field trial.
 
 ### Capabilities Object Definition
 
@@ -96,5 +96,6 @@ Several of our resources include state machines that allow transitions from one 
 
 - `can`: Whether or not this action is currently allowed
 - `details`: (optional if `can == true`) A short reason that can be shown to the user if an action is not available. In some UI patterns, it is useful to show unavailable actions rather than simply hiding them.
-- `message`: (optional if `can == true`, **[should implement?]**) A machine to machine tag indicating the broad categorical reason for the state of the `can` attribute.
+- ~~`message`: (optional if `can == true`, **[should implement?]**) A machine to machine tag indicating the broad categorical reason for the state of the `can` attribute.~~
+  - message was not implemented in V1 of capabilities
   - e.g. `not_implemented`, `forbidden`, `unauthorized`, `precondition_failed`
