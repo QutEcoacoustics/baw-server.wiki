@@ -49,16 +49,16 @@
 
 It won't always be possible to send a JSON payload with `POST` to a filter endpoint. For example, when we want a browser to handle a result or a response natively that is generated from a link or a form, only form multipart data (for POSTs) or query string parameters (for GET/POST) are supported.
 
-If you're in this situation you can send a filter body, as per the above specification, encoded in the `filter` query string parameter.
+If you're in this situation you can send a filter body, as per the above specification, encoded in the `filter_encoded` query string parameter.
 
-- query string parameter name: `filter`
+- query string parameter name: `filter_encoded`
 - format: base64 encoded JSON payload of a standard filter object
-- precedence: the payload from the `filter` parameter has the lowest priority. Parameters from other query string parameters or the body of a filter request will override the keys from the `filter` payload.
+- precedence: the payload from the `filter_encoded` parameter has the lowest priority. Parameters from other query string parameters or the body of a filter request will override the keys from the `filter` payload.
 
 Example:
 
 ```
-GET /audio_recordings?filter=eyJmaWx0ZXIiOnsicmVnaW9ucy5pZCI6eyJlcSI6MTF9fSwic29ydGluZyI6eyJvcmRlcl9ieSI6InJlY29yZGVkX2RhdGUiLCJkaXJlY3Rpb24iOiJkZXNjIn0sInBhZ2luZyI6eyJpdGVtcyI6MjV9LCJwcm9qZWN0aW9uIjp7ImluY2x1ZGUiOlsiaWQiLCJyZWNvcmRlZF9kYXRlIiwic2l0ZXMubmFtZSIsInNpdGVfaWQiLCJjYW5vbmljYWxfZmlsZV9uYW1lIl19fQ%3D%3D
+GET /audio_recordings?filter_encoded=eyJmaWx0ZXIiOnsicmVnaW9ucy5pZCI6eyJlcSI6MTF9fSwic29ydGluZyI6eyJvcmRlcl9ieSI6InJlY29yZGVkX2RhdGUiLCJkaXJlY3Rpb24iOiJkZXNjIn0sInBhZ2luZyI6eyJpdGVtcyI6MjV9LCJwcm9qZWN0aW9uIjp7ImluY2x1ZGUiOlsiaWQiLCJyZWNvcmRlZF9kYXRlIiwic2l0ZXMubmFtZSIsInNpdGVfaWQiLCJjYW5vbmljYWxfZmlsZV9uYW1lIl19fQ%3D%3D
 ```
 
 
