@@ -52,7 +52,7 @@ It won't always be possible to send a JSON payload with `POST` to a filter endpo
 If you're in this situation you can send a filter body, as per the above specification, encoded in the `filter_encoded` query string parameter.
 
 - query string parameter name: `filter_encoded`
-- format: base64 encoded JSON payload of a standard filter object
+- format: [base64url](https://datatracker.ietf.org/doc/html/rfc4648#section-5) encoded JSON payload of a standard filter object
 - precedence: the payload from the `filter_encoded` parameter has the lowest priority. Parameters from other query string parameters or the body of a filter request will override the keys from the `filter` payload.
 
 Example:
