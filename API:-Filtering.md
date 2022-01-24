@@ -64,6 +64,11 @@ GET /audio_recordings?filter_encoded=eyJmaWx0ZXIiOnsicmVnaW9ucy5pZCI6eyJlcSI6MTF
 
 Take care: we're limited to sending 1024 characters of query strings. If the parameter is cut off the payload will be invalid.
 
+Because of the way rails merges all parameter sources together, the `filter_encoded` parameter could be passed in either:
+
+- the body of a POST request (e.g. to `/filter`) in a JSON object (e.g. `{"filter_encoded":"xxxxxxxxx"}`)
+- the body of a POST request as multipart fordata (e.g. `filter_encoded=xxxxxxxxx`)
+
 ## Request
 
     POST /audio_recordings/filter?filter_notes=hello&filter_channels=28&filter_partial_match=testing_testing
