@@ -49,7 +49,7 @@
 
 It won't always be possible to send a JSON payload with `POST` to a filter endpoint. For example, when we want a browser to handle a result or a response natively that is generated from a link or a form, only form multipart data (for POSTs) or query string parameters (for GET/POST) are supported.
 
-If you're in this situation can send a filter body, as per the above specification, encoded in the `filter` query string parameter.
+If you're in this situation you can send a filter body, as per the above specification, encoded in the `filter` query string parameter.
 
 - query string parameter name: `filter`
 - format: base64 encoded JSON payload of a standard filter object
