@@ -92,6 +92,8 @@ So far no functions accept parameters.
 
 ### Examples
 
+#### Filtering by time of day
+
 When posting to `/audio_recordings`, find any recording that has audio overlapping the time of day range 3 AM to 5 AM, ignoring any changes in DST.
 
 ```json
@@ -109,7 +111,17 @@ When posting to `/audio_recordings`, find any recording that has audio overlappi
 }
 ```
 
+The overlapping inclusion behavior is enabled through the `gteq` and `lteq` comparisons.
+This can visualized with the following diagram. Given two recordings:
 
+```
+  02:00    04:00    06:00 
+    |--------|--------|      (two recordings)
+         <------->           (filter range)
+```
+
+- The first file is selected because it's end time of day (`04:00`) is greater than or equal (`gteq`) to the lower filter limit (`03:00`)
+- The second file is selected because it's start time of day (`04:00`) is less than or equal (`lteq`) to the upper filter limit (`05:00`)
 
 ## Request
 
