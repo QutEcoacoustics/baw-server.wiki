@@ -85,6 +85,7 @@ So far no functions accept parameters.
 - Date types
   - `time_of_day` - extract the time fraction from a date
   - `local_tz` - convert a date to local date. Requires a date that can infer it's timezone. Must come before `tod`.
+    - Warning: each date in a timezone in a query could have a different timezone offset. DST is an example where different records each day would be selected with this filter.
   - `local_offset` - convert a date to local date with a fixed UTC offset. Requires a date that can infer it's timezone. Must come before `tod`.
     - The first record will be chosen to use UTC offset for that date in that timezone and all other dates in that grouping of the timezone will use that offset. 
     - Why is this useful? It ignores changes in offset (like in the case of DST) and returns dates in one offset for sub-selections that match physical 
