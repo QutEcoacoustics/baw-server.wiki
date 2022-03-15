@@ -69,6 +69,47 @@ Because of the way rails merges all parameter sources together, the `filter_enco
 - the body of a POST request (e.g. to `/filter`) in a JSON object (e.g. `{"filter_encoded":"xxxxxxxxx"}`)
 - the body of a POST request as multipart fordata (e.g. `filter_encoded=xxxxxxxxx`)
 
+## Expressions (experimental)
+
+A very limited number of types support expressions inserted where the _value_ of a filter expression normally would be placed.
+
+These expressions serve to transform a type into a useful derivative; they're not meant for direct equality comparison, mutation, or any other purpose.
+
+Expressions are an array of functions applied to a field. The last value of the array is the value to compare to.
+Each function takes one parameter passed to it from the output of the previous pipeline expression.
+So far no functions accept parameters.
+
+
+### Supported expressions
+
+- Date types
+  - `time_of_day` - extract the time fraction from a date
+  - `local_tz` - convert a date to local date. Requires a date that can infer it's timezone. Must come before `tod`.
+  - `local_offset` - convert a date to local date with a fixed UTC offset. Requires a date that can infer it's timezone. Must come before `tod`.
+    - The first record will be chosen to use UTC offset for that date in that timezone and all other dates in that grouping of the timezone will use that offset. 
+    - Why is this useful? It ignores changes in offset (like in the case of DST) and returns dates in one offset for sub-selections that match physical 
+
+### Examples
+
+When posting to `/audio_recordings`, find any recording that has audio overlapping the time of day range 3 AM to 5 AM, ignoring any changes in DST.
+
+```json
+{
+  "filter": {
+    "or": {
+      "gteq": {
+        "recorded_end_date": [ "local_offset", "tod", "03:00" ]
+      },
+      "lteq": {
+        "recorded_date": [ "local_offset", "tod", "05:00" ]
+      }
+    }
+  }
+}
+```
+
+
+
 ## Request
 
     POST /audio_recordings/filter?filter_notes=hello&filter_channels=28&filter_partial_match=testing_testing
