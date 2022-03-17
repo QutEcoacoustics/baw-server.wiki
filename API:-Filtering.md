@@ -110,7 +110,7 @@ When posting to `/audio_recordings`, find any recording that has audio overlappi
   "filter": {
     "or": {
       "gteq": {
-        "recorded_end_date": { "expressions"l: [ "local_offset", "tod"], value: "03:00" }
+        "recorded_end_date": { "expressions": [ "local_offset", "tod"], value: "03:00" }
       },
       "lteq": {
         "recorded_date": { "expressions": [ "local_offset", "tod"], value:  "05:00" }
