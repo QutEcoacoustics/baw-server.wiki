@@ -75,9 +75,18 @@ A very limited number of types support expressions inserted where the _value_ of
 
 These expressions serve to transform a type into a useful derivative; they're not meant for direct equality comparison, mutation, or any other purpose.
 
-Expressions are an array of functions applied to a field. The last value of the array is the value to compare to.
+Expressions are an array of functions applied to a field.
 Each function takes one parameter passed to it from the output of the previous pipeline expression.
 So far no functions accept parameters.
+
+Where a value is normally accepted, replace it with an object that has the key `expressions`.
+
+```
+{
+  "expressions": [ <expression>... ],
+  "value": <value>
+}
+```
 
 
 ### Supported expressions
@@ -101,10 +110,10 @@ When posting to `/audio_recordings`, find any recording that has audio overlappi
   "filter": {
     "or": {
       "gteq": {
-        "recorded_end_date": [ "local_offset", "tod", "03:00" ]
+        "recorded_end_date": { expressions: [ "local_offset", "tod"], value: "03:00" }
       },
       "lteq": {
-        "recorded_date": [ "local_offset", "tod", "05:00" ]
+        "recorded_date": { expressions: [ "local_offset", "tod"], value:  "05:00" }
       }
     }
   }
