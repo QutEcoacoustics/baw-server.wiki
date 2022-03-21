@@ -93,10 +93,10 @@ Where a value is normally accepted, replace it with an object that has the key `
 
 - Date types
   - `time_of_day` - extract the time fraction from a date
-  - `local_tz` - convert a date to local date. Requires a date that can infer it's timezone. Must come before `tod`.
+  - `local_tz` - convert a date to local date. Requires a date that can infer it's timezone. Must come before `time_of_day`.
     - Warning: each date in a timezone in a query could have a different timezone offset. DST is an example where different records each day would be selected with this filter.
-  - `local_offset` - convert a date to local date with a fixed UTC offset. Requires a date that can infer it's timezone. Must come before `tod`.
-    - The first record in each timezone will be used to get the UTC offset which will then be used as the offset for the rest of the date in that timezone. 
+  - `local_offset` - convert a date to local date with a fixed UTC offset. Requires a date that can infer it's timezone. Must come before `time_of_day`.
+    - The "base" UTC offset of a timezone - that is the offset without accounting for DST - will be used.
     - Why is this useful? It ignores changes in offset (like in the case of DST) and returns dates in one offset for sub-selections that match the physical realities of time. In other words, dawn chorus doesn't suddenly start at a different real time because DST kicks in.
 
 ### Examples
@@ -110,10 +110,10 @@ When posting to `/audio_recordings`, find any recording that has audio overlappi
   "filter": {
     "or": {
       "recorded_end_date": {
-        "gteq": { "expressions": [ "local_offset", "tod"], "value": "03:00" }
+        "gteq": { "expressions": [ "local_offset", "time_of_day"], "value": "03:00" }
       },
       "recorded_date": {
-        "lteq": { "expressions": [ "local_offset", "tod"], "value":  "05:00" }
+        "lteq": { "expressions": [ "local_offset", "time_of_day"], "value":  "05:00" }
       }
     }
   }
