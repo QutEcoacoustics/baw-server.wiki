@@ -16,6 +16,40 @@
     - This follows the doted notation as follows: `plural_model_name.model_parameter: Combination or Comparison or Subset`
   - available filter operations:
     - Combinations: `and`, `or`, `not` (when no combinator is given, `and` is assumed)
+      - **NEW** you can now supply an array to a combination object. This allows multiple conditions for the same field to exist in one query
+        (previously the duplicate key in a hash would mean only the last condition was kept)
+        - an array is accepted as a root for a filter (in which case it is assumed to contained within an `and` combinator
+        - combinator arrays can only contain other filter hashes
+        - combinator arrays flatten with the next level, thus:
+          ```json
+            {
+              "filter": {
+                "or": [
+                  {
+                    "id": { "gt": 1 },
+                    "name": { "eq": "goku" }
+                  },
+                  {
+                    "power_level": { "gt": 9000 }
+                  }
+                ]
+              }
+            }
+          ```
+          is equivalent to:
+          ```json
+            {
+              "filter": {
+                "or": 
+                  {
+                    "id": { "gt": 1 },
+                    "name": { "eq": "goku" },
+                    "power_level": { "gt": 9000 }
+                  }
+              }
+            }
+          ```
+          and roughly translates to `id > 1 OR name = 'goku' or power_level > 9000`.
     - Comparisons:
       - `eq`, `equal`
         - for json/jsonb columns provide a object to compare
