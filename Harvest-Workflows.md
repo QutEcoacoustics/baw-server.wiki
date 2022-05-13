@@ -58,12 +58,11 @@ stateDiagram-v2
      }
    }
    ```
-
 1. (uploading) Upload files using SFTPGO login details from previous request
+    - New directories cannot be made. Files must be uploaded into existing sub-directories.
     - During upload process, show [harvest report](#poll-harvest-reports) to user
     - During upload process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
 1. (uploading) Complete the harvest
-
    ```JSON
    PATCH /projects/:projectId/harvests/:harvestId
    {
@@ -72,30 +71,23 @@ stateDiagram-v2
      }
    }
    ```
-
 1. (complete) Show final statistics from the [harvest report](#poll-harvest-reports)
 
 ## Batch Upload
 
-1. (newHarvest) Create a new harvest
-
+1. (new_harvest) Create a new harvest
    ```JSON
-   PATCH /projects/:projectId/harvests
+   POST /projects/:projectId/harvests
    {
      "harvest": {
        "streaming": false
      }
    }
    ```
-
-1. (batchUploading) Upload files using SFTPGO login details from previous request
-
-1. (batchUploading) During upload process, show [harvest report](#poll-harvest-reports) to user
-
-1. (batchUploading) During upload process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
-
-1. (batchUploading) Transition to metadata extraction stage
-
+1. (uploading) Upload files using SFTPGO login details from previous request
+    - During upload process, show [harvest report](#poll-harvest-reports) to user
+    - During upload process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
+1. (uploading) Transition to metadata extraction stage
    ```JSON
    PATCH /projects/:projectId/harvests/:harvestId
    {
@@ -104,19 +96,11 @@ stateDiagram-v2
      }
    }
    ```
-
-1. (metadataExtraction) During extraction process, show [harvest report](#poll-harvest-reports) to user
-
-1. (metadataExtraction) During extraction process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
-
-1. (metadataExtraction) Use [harvest report](#poll-harvest-reports) polling to know when harvest stage is changed
-
-1. (metadataReview)
-
-   1. (metadataReview) Wrong file mappings
-
+1. (metadata_extraction) Poll for updates. The harvest will transition to the next state automatically.
+    - During extraction process, show [harvest report](#poll-harvest-reports) to user
+1. (metadata_review) Review changes. Three course of action available:
+   1. Change a directory mapping to add metadata to files
       - (metadataReview) Fix file mappings
-
         ```JSON
         PATCH /projects/:projectId/harvests/:harvestId
         {
@@ -133,9 +117,7 @@ stateDiagram-v2
             }
         }
         ```
-
-      - (metadataReview) Transition to metadata extraction stage
-
+      - Then transition back to the metadata extraction stage ⤴️
         ```JSON
         PATCH /projects/:projectId/harvests/:harvestId
         {
@@ -144,11 +126,8 @@ stateDiagram-v2
             }
         }
         ```
-
-   1. (metadataReview) Missing/Corrupted files in upload
-
-      - (metadataReview) Transition to batch uploading stage
-
+   2. Files need to be changed or rearranged
+      - Transition to back to the uploading stage ⤴️
         ```JSON
         PATCH /projects/:projectId/harvests/:harvestId
         {
@@ -157,11 +136,11 @@ stateDiagram-v2
             }
         }
         ```
-
-   1. (metadataReview) No un-fixable validation errors
-
+   3. Ready to advance
+      - any yet to be fixed fixable errors will be processed as failures
+      - any non-fixable errors will be processed as failures
+      - any files that have no errors _may_ be harvested successfully
       - Transition to processing stage
-
         ```JSON
         PATCH /projects/:projectId/harvests/:harvestId
         {
@@ -170,38 +149,12 @@ stateDiagram-v2
             }
         }
         ```
-
-1. (processing) During processing process, show [harvest report](#poll-harvest-reports) to user
-
-1. (processing) During processing process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
-
-1. (processing) Use [harvest report](#poll-harvest-reports) polling to know when harvest stage is changed to review
-
-1. (review) Show full [harvest report](#poll-harvest-reports) to user
-
-   1. (review) If problem with final results, transition to batch uploading stage
-
-      ```JSON
-      PATCH /projects/:projectId/harvests/:harvestId
-      {
-          "harvest": {
-              "status": "uploading"
-          }
-      }
-      ```
-
-   1. (review) If no problems, transition to complete stage
-
-      ```JSON
-      PATCH /projects/:projectId/harvests/:harvestId
-      {
-          "harvest": {
-              "status": "complete"
-          }
-      }
-      ```
-
+1. (processing) Poll for updates. The harvest will transition to the next state automatically.
+    - During processing, show [harvest report](#poll-harvest-reports) to user
+    - During processing, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
 1. (complete) Show final statistics
+    - Show [harvest report](#poll-harvest-reports) to user
+    - Show [harvested audio files](#filter-audio-recordings-by-harvest) to user
 
 ## General API Queries
 
