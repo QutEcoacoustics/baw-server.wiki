@@ -97,7 +97,7 @@ stateDiagram-v2
    ```
 1. (metadata_extraction) Poll for updates. The harvest will transition to the next state automatically.
     - During extraction process, show [harvest report](#poll-harvest-reports) to user
-1. (metadata_review) Review changes. Three course of action available:
+1. (metadata_review) Review changes. Three courses of action available:
    1. Change a directory mapping to add metadata to files
       - (metadataReview) Fix file mappings
         ```JSON
@@ -138,7 +138,7 @@ stateDiagram-v2
    3. Ready to advance
       - any yet to be fixed fixable errors will be processed as failures
       - any non-fixable errors will be processed as failures
-      - any files that have no errors _may_ be harvested successfully
+      - any files that have no errors _should_ be harvested successfully
       - Transition to processing stage
         ```JSON
         PATCH /projects/:projectId/harvests/:harvestId
