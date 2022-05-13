@@ -19,6 +19,8 @@ A harvest model is a state machine. It has stages it can transition to. Some tra
 
 # State machine diagram
 
+[![](https://mermaid.ink/img/pako:eNqNkjtOxDAQhq9iXKJNQ2mtUkFHBSVB0WDPbiziOHImWdBqz7ANEhVCHICe83ABOAJJHDYPshK2ZI1nvn8elrdcWoVc8IKA8FzD2oEJqrMoY_VS2qEkbTN2eeU9LcZkYrVEtlx6Iwx9MMNNnICrsCAWBCHrOPG5f__62HvGn12CBirz1ILS2VowvWInBTkEU1_ZUDXHxwe0Vf4VeumBb9UGCRQQxPhADtrZBPt-fXrz8Ex4LHNYadyIUXOT4HSqmewD8L8NDSS5sxKLYpK897aQtCZPkVAce47--ZjovcehcVJf19M3p7fTki_PcGcdNUSz-YIbdAa0qn_atlFFnBI0GHFRmwrcfcSjbFdzZV6PixdKk3VcrCAtcMGhJHv9mEkuyJX4C3W_taN2P3-3BiQ)](https://mermaid.live/edit#pako:eNqNkjtOxDAQhq9iXKJNQ2mtUkFHBSVB0WDPbiziOHImWdBqz7ANEhVCHICe83ABOAJJHDYPshK2ZI1nvn8elrdcWoVc8IKA8FzD2oEJqrMoY_VS2qEkbTN2eeU9LcZkYrVEtlx6Iwx9MMNNnICrsCAWBCHrOPG5f__62HvGn12CBirz1ILS2VowvWInBTkEU1_ZUDXHxwe0Vf4VeumBb9UGCRQQxPhADtrZBPt-fXrz8Ex4LHNYadyIUXOT4HSqmewD8L8NDSS5sxKLYpK897aQtCZPkVAce47--ZjovcehcVJf19M3p7fTki_PcGcdNUSz-YIbdAa0qn_atlFFnBI0GHFRmwrcfcSjbFdzZV6PixdKk3VcrCAtcMGhJHv9mEkuyJX4C3W_taN2P3-3BiQ)
+
 ```mermaid
 stateDiagram-v2
     direction LR
@@ -49,7 +51,7 @@ stateDiagram-v2
 1. (newHarvest) Create a new harvest
 
    ```JSON
-   POST /projects/:projectId/harvests
+   PATCH /projects/:projectId/harvests
    {
      "harvest": {
        "streaming": true
@@ -66,7 +68,7 @@ stateDiagram-v2
 1. (streamUploading) Complete the harvest
 
    ```JSON
-   POST /projects/:projectId/harvests/:harvestId
+   PATCH /projects/:projectId/harvests/:harvestId
    {
      "harvest": {
        "status": "complete"
@@ -81,7 +83,7 @@ stateDiagram-v2
 1. (newHarvest) Create a new harvest
 
    ```JSON
-   POST /projects/:projectId/harvests
+   PATCH /projects/:projectId/harvests
    {
      "harvest": {
        "streaming": false
@@ -98,7 +100,7 @@ stateDiagram-v2
 1. (batchUploading) Transition to metadata extraction stage
 
    ```JSON
-   POST /projects/:projectId/harvests/:harvestId
+   PATCH /projects/:projectId/harvests/:harvestId
    {
      "harvest": {
        "status": "metadata_extraction"
@@ -119,7 +121,7 @@ stateDiagram-v2
       - (metadataReview) Fix file mappings
 
         ```JSON
-        POST /projects/:projectId/harvests/:harvestId
+        PATCH /projects/:projectId/harvests/:harvestId
         {
             "harvest": {
                 "mappings": [
@@ -138,7 +140,7 @@ stateDiagram-v2
       - (metadataReview) Transition to metadata extraction stage
 
         ```JSON
-        POST /projects/:projectId/harvests/:harvestId
+        PATCH /projects/:projectId/harvests/:harvestId
         {
             "harvest": {
                 "status": "metadata_extraction"
@@ -151,7 +153,7 @@ stateDiagram-v2
       - (metadataReview) Transition to batch uploading stage
 
         ```JSON
-        POST /projects/:projectId/harvests/:harvestId
+        PATCH /projects/:projectId/harvests/:harvestId
         {
             "harvest": {
                 "status": "uploading"
@@ -164,7 +166,7 @@ stateDiagram-v2
       - Transition to processing stage
 
         ```JSON
-        POST /projects/:projectId/harvests/:harvestId
+        PATCH /projects/:projectId/harvests/:harvestId
         {
             "harvest": {
                 "status": "processing"
@@ -183,7 +185,7 @@ stateDiagram-v2
    1. (review) If problem with final results, transition to batch uploading stage
 
       ```JSON
-      POST /projects/:projectId/harvests/:harvestId
+      PATCH /projects/:projectId/harvests/:harvestId
       {
           "harvest": {
               "status": "uploading"
@@ -194,7 +196,7 @@ stateDiagram-v2
    1. (review) If no problems, transition to complete stage
 
       ```JSON
-      POST /projects/:projectId/harvests/:harvestId
+      PATCH /projects/:projectId/harvests/:harvestId
       {
           "harvest": {
               "status": "complete"
@@ -215,7 +217,7 @@ GET /projects/:projectId/harvests/:harvestId
 ### Filter Audio Recordings By Harvest
 
 ```JSON
-POST /audio_recordings/filter
+PATCH /audio_recordings/filter
 {
   "filter": {
     "harvests.id": { "eq": harvest.id }
