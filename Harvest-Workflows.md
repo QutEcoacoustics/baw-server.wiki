@@ -48,10 +48,10 @@ stateDiagram-v2
 
 ## Streaming Upload
 
-1. (newHarvest) Create a new harvest
+1. (new_harvest) Create a new harvest
 
    ```JSON
-   PATCH /projects/:projectId/harvests
+   POST /projects/:projectId/harvests
    {
      "harvest": {
        "streaming": true
@@ -59,13 +59,10 @@ stateDiagram-v2
    }
    ```
 
-1. (streamUploading) Upload files using SFTPGO login details from previous request
-
-1. (streamUploading) During upload process, show [harvest report](#poll-harvest-reports) to user
-
-1. (streamUploading) During upload process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
-
-1. (streamUploading) Complete the harvest
+1. (uploading) Upload files using SFTPGO login details from previous request
+    - During upload process, show [harvest report](#poll-harvest-reports) to user
+    - During upload process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
+1. (uploading) Complete the harvest
 
    ```JSON
    PATCH /projects/:projectId/harvests/:harvestId
@@ -76,7 +73,7 @@ stateDiagram-v2
    }
    ```
 
-1. (complete) Show final statistics
+1. (complete) Show final statistics from the [harvest report](#poll-harvest-reports)
 
 ## Batch Upload
 
