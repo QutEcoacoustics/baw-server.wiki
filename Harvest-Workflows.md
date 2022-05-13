@@ -86,7 +86,6 @@ stateDiagram-v2
    ```
 1. (uploading) Upload files using SFTPGO login details from previous request
     - During upload process, show [harvest report](#poll-harvest-reports) to user
-    - During upload process, show [harvested audio files](#filter-audio-recordings-by-harvest) to user
 1. (uploading) Transition to metadata extraction stage
    ```JSON
    PATCH /projects/:projectId/harvests/:harvestId
