@@ -12,6 +12,7 @@ A harvest model is a state machine. It has stages it can transition to. Some tra
 |----------------------|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | :new_harvest         | true/false | Initial state used only server side                                                                                                                        |
 | :uploading           | true/false | A software defined SFTP service is created and enabled for uploads                                                                                         |
+| :scanning| false      | SFTP connection is disabled, our workers scan for files                                                                                                    |
 | :metadata_extraction | false      | SFTP connection is disabled, our workers validate files                                                                                                    |
 | :metadata_review     | false      | Users can review the state of the harvest.<br>Corrective actions can taken.<br>The harvest can be transitioned back to :uploading or :metadata_extraction. |
 | :processing          | false      | The final ingestion phase                                                                                                                                  |
@@ -19,18 +20,19 @@ A harvest model is a state machine. It has stages it can transition to. Some tra
 
 # State machine diagram
 
-[![](https://mermaid.ink/img/pako:eNqNkkFOwzAQRa9ivETNhqVVZQUnYElQNDjTxiK2I2eSgqqeoRskVghxAPachwvAEXDi0DQhlbAly555_9sezZZLmyEXvCIgvFSwdqCj5iIxiWF-dGEmc6sksuUybOI4JA1u0hxcgxWxKIpZz4nP_fvXxz4wYe0NWqguCwuZMmvB1IqdVeQQtD-yY9Ucnx7QTvlXGKQHvlNrJMiAIMUHciBJWSPY9-vTW4Bn0mOZw0bhRoweN0lOfzXjfgT-90FHktJZiVU1MR-iHSStLgskFKfKMZSPiSF6GhqbhnsDfXN-O73y5RnurKOWaCdfcI1Og8p8Z21bVcIpR40JF36bgbtPeGJ2nqtL_128yhRZx8UKigoXHGqy149GckGuxl-o786e2v0Ao2sBJQ)](https://mermaid.live/edit#pako:eNqNkkFOwzAQRa9ivETNhqVVZQUnYElQNDjTxiK2I2eSgqqeoRskVghxAPachwvAEXDi0DQhlbAly555_9sezZZLmyEXvCIgvFSwdqCj5iIxiWF-dGEmc6sksuUybOI4JA1u0hxcgxWxKIpZz4nP_fvXxz4wYe0NWqguCwuZMmvB1IqdVeQQtD-yY9Ucnx7QTvlXGKQHvlNrJMiAIMUHciBJWSPY9-vTW4Bn0mOZw0bhRoweN0lOfzXjfgT-90FHktJZiVU1MR-iHSStLgskFKfKMZSPiSF6GhqbhnsDfXN-O73y5RnurKOWaCdfcI1Og8p8Z21bVcIpR40JF36bgbtPeGJ2nqtL_128yhRZx8UKigoXHGqy149GckGuxl-o786e2v0Ao2sBJQ)
+[![](https://mermaid.ink/img/pako:eNp9kkFOwzAQAL9ifETNhaNV5QQv4EhQtDjbxqK2I3uTgqq-oRckTgjxAO68hw_AE0ji0JA0wZEsZz2z3rW849JmyAX3BISXCtYOdFRdJCYxrB5tmMncKolsuQyLOA6bBrdpDq5CTyyKYtZx4vPw_vVxCEyYuwQNVBYbC5kya8HUip15cgi6_mV_rSk-PaKteSoG9ci3tpdgTKt8vz69dT11sRbQSJABQYoP5ECSskYMSpkAhqLDSuF2Rgqb48b7WqbAyZL-VwpnJXo_St5HW0haXWyQUMzdWH_DTPTReWiYNJwb6Jvz2_GRL89wZx01RPPxBdfoNKisfny7xko45agx4aJeZuDuE56Yfc2VRd0uXmWKrONiBRuPCw4l2etHI7kgV-Iv1D3gjtr_AH_vDpc)](https://mermaid.live/edit#pako:eNp9kkFOwzAQAL9ifETNhaNV5QQv4EhQtDjbxqK2I3uTgqq-oRckTgjxAO68hw_AE0ji0JA0wZEsZz2z3rW849JmyAX3BISXCtYOdFRdJCYxrB5tmMncKolsuQyLOA6bBrdpDq5CTyyKYtZx4vPw_vVxCEyYuwQNVBYbC5kya8HUip15cgi6_mV_rSk-PaKteSoG9ci3tpdgTKt8vz69dT11sRbQSJABQYoP5ECSskYMSpkAhqLDSuF2Rgqb48b7WqbAyZL-VwpnJXo_St5HW0haXWyQUMzdWH_DTPTReWiYNJwb6Jvz2_GRL89wZx01RPPxBdfoNKisfny7xko45agx4aJeZuDuE56Yfc2VRd0uXmWKrONiBRuPCw4l2etHI7kgV-Iv1D3gjtr_AH_vDpc)
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+
     state choice <<choice>>
     new_harvest -->  choice:⏭️
     
     choice --> uploading: if !streaming ⏭️
     choice --> uploading_streaming: if streaming ⏭️
 
-    uploading --> metadata_extraction: 🔡
+    uploading --> scanning: 🔡
+    scanning --> metadata_extraction: ⏭️
     metadata_extraction --> metadata_review: ⏭️
     metadata_review --> uploading: 🔡
     metadata_review --> metadata_extraction: 🔡
@@ -41,6 +43,7 @@ stateDiagram-v2
     uploading_streaming --> complete: 🔡
 
     [*] --> complete: ❗abort
+
 ```
 
 - ⏭️ denotes an automatic transition
@@ -91,10 +94,12 @@ stateDiagram-v2
    PATCH /projects/:projectId/harvests/:harvestId
    {
      "harvest": {
-       "status": "metadata_extraction"
+       "status": "scanning"
      }
    }
    ```
+1. (scanning) Poll for updates. The harvest will transition to the next state automatically.
+    - During scanning process, show [harvest report](#poll-harvest-reports) to user
 1. (metadata_extraction) Poll for updates. The harvest will transition to the next state automatically.
     - During extraction process, show [harvest report](#poll-harvest-reports) to user
 1. (metadata_review) Review changes. Three courses of action available:
