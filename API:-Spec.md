@@ -36,6 +36,7 @@ Inspired by: https://speakerdeck.com/jeremiahlee/good-to-great-api-design-patter
     - Only use nested resources for direct and logical associations
     - Entities with many associations should not be nested (i.e. no/too many logical parent association[s])
 
+
 ## Standard Response format
 
 All API requests should have a standard response format. This includes:
@@ -92,7 +93,19 @@ Each of the following is implemented by standard on an API endpoint. Exceptions 
     - deletes a resource that is uniquely identified by `key`
     - archiving response statuses TBD
 
-## Specialised patterns
+## \[Experimental\] Data format
+
+All standard API responses are in **JSON**.
+
+However `#index` (listing) and `#filter` (filter endpoints) also support returning results in **CSV** format.
+
+Tips:
+
+- No `meta` object is included in the response (only `data`)
+- The `disable_paging=true` flag is recommended - though take care when exporting very large datasets
+- CSV formats will automatically include content disposition headers and a suggested file name
+
+## Specialized patterns
 
 Each of the following is optionally implemented on a standard API endpoint. The implementation should be denoted.
 
