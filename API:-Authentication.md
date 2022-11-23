@@ -35,7 +35,7 @@ Send the cookie in the `Cookie` header.
 
 - Can be transmitted with the `Authorization` header in the format `Authorization: Token token="xxxxxxxxxxxxxxxxxxxx"`
 - Via the `user_token` query string parameter on any URL e.g `GET /projects/1?user_token=xxxxxxxxxxxxxxxxxxxx`
-- The current token can be retrieved from `GET /security`
+- The current token can be retrieved from `GET /security/user`
 - Tokens are regularly refreshed (when a new session is created, or a session is deleted)
 
 ## 4. Using a JWT (JSON Web Token)
