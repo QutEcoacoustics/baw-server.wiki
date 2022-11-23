@@ -14,7 +14,7 @@ The request body should be JSON payload:
 The response, if successful, will be a JSON payload of the form:
 
 ```json
- {"meta":{"status":200,"message":"OK"},"data":{"auth_token":"xxxxxxxxxxxxxxxxxxxx","user_name":"reader","message":"Logged in successfully."}}
+{"meta":{"status":200,"message":"OK"},"data":{"auth_token":"xxxxxxxxxxxxxxxxxxxx","user_name":"reader","message":"Logged in successfully."}}
 ```
 
 This process will:
