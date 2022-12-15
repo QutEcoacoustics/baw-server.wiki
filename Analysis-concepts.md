@@ -132,7 +132,7 @@ We'll merge stdout and stderr into one file.
     - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
     - note though: our job will never see this file, it is written by PBS after job completion
 - Container: N/A
-    - there's no need for the container to see the job script that is running it
+    - the container will never see the job log. 
 
 
 
