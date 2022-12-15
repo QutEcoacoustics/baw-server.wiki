@@ -19,6 +19,7 @@ We'll work with some sample data:
 - Instance: ecosounds
 - API URL: api.ecosounds.org
 - Analysis Job Id: 1
+- Analysis Job Item Id: 7890
 - Audio Recording ID: 1234
 - Audio Recording UUID: abcdef01-23456789a-bcde-f1234567890a
 - Audio Recording recorded at: 2022-12-15T09:30:00+10:00
@@ -57,5 +58,84 @@ Unlike the source, it is mapped directly to the file system.
 - Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
     - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/`
 - Container: `/data/output`
+
+## The `config` path
+
+We allow each analysis to be customized with a configuration file. Similar to the audio
+recording we download the config file when needed.
+
+### Mapping
+
+- Host: N/A
+- App: N/A
+- Cluster: `{scratch}/config/{config_file}`
+    - example:  `{scratch}/config/Towsey.Acoustic.yml`
+    - downloaded on job start with something like `curl https://api.ecosounds.org/analysis_jobs/1 | jq ... | Towsey.Acoustic.yml`
+    - deleted at end of job
+- Container: `/data/config/Towsey.Acoustic.yml` via a bind mount from `{scratch}/config/` to `/data/config`
+
+## The `tmp` directory
+
+A dedicated space to write temporary files. Deleted after the job is run.
+
+### Mapping
+
+- Host: N/A
+- App: N/A
+- Cluster: `{scratch}/tmp`
+    - example: `{scratch}/tmp`
+- Container: `/data/tmp` via a bind mount from `{scratch}/tmp` to `/data/tmp`
+
+## The working directory
+
+The `$pwd` for processes running in each context.
+
+### Mapping
+
+- Host: N/A
+- App: N/A
+- Cluster: ???
+    - Likely PBS_O_WORK_DIR
+- Container: `/data/output`
+   - The container will likely run some other executable, and that should be done with `$pwd` set to `/data/output`
+
+## The job file
+
+The templated shell script.
+
+The script should be hidden so it is not returned via API directory listings of results.
+
+### Mapping
+
+- Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.sh`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.sh`
+- App: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
+    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.sh`
+- Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.sh`
+- Container: N/A
+    - there's no need for the container to see the job script that is running it
+
+## The job logs
+
+PBS automatically outputs logs for a run job.
+
+We'll merge stdout and stderr into one file.
+
+### Mapping
+
+- Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.oe`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
+- App: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
+    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
+- Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
+    - note though: our job will never see this file, it is written by PBS after job completion
+- Container: N/A
+    - there's no need for the container to see the job script that is running it
+
+
+
+
 
 
