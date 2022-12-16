@@ -73,7 +73,7 @@ recording we download the config file when needed.
     - example:  `/data1/pbs.3329590.pbs/config/Towsey.Acoustic.yml`
     - downloaded on job start with something like `curl https://api.ecosounds.org/analysis_jobs/1 | jq ... | Towsey.Acoustic.yml`
     - deleted at end of job
-- Container: `/data/config/Towsey.Acoustic.yml` via a bind mount from `{scratch}/config/` to `/data/config`
+- Container: `/data/config/Towsey.Acoustic.yml` via a bind mount from `$TMPDIR/config/` to `/data/config`
 
 ## The `tmp` directory
 
@@ -130,12 +130,12 @@ We'll merge stdout and stderr into one file (with the `-j oe` PBS option).
 
 ### Mapping
 
-- Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.oe`
-    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe.o3329590`
-- App: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
-    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe.o3329590`
-- Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
-    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe.o3329590`
+- Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.o.{job_id}`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.o.o3329590`
+- App: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.o.{job_id}`
+    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.o.o3329590`
+- Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.o.{job_id}`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.o.o3329590`
     - Note though: our job will never see this file, it is written by PBS after job completion
 - Container: N/A
     - the container will never see the job log. 
