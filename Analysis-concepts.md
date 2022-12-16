@@ -39,10 +39,11 @@ filesystem, we won't use it because:
 
 - Host: N/A
 - App: N/A
-- Cluster: `{scratch}/source/20221215T093000+1000_SERF_NE_1234.wav`
+- Cluster: `$TMPDIR/source/20221215T093000+1000_SERF_NE_1234.wav`
+    - e.g. `/data1/pbs.3329590.pbs/source/20221215T093000+1000_SERF_NE_1234.wav`
     - downloaded on job start with something like `curl -OJ https://api.ecosounds.org/audio_recordings/1234/original`
     - deleted at end of job
-- Container: `/data/source/20221215T093000+1000_SERF_NE_1234.wav` via a bind mount from `{scratch}/source/` to `/data/source`
+- Container: `/data/source/20221215T093000+1000_SERF_NE_1234.wav` via a bind mount from `$TMPDIR/source/` to `/data/source`
 
 ## The `output` directory
 
@@ -68,8 +69,8 @@ recording we download the config file when needed.
 
 - Host: N/A
 - App: N/A
-- Cluster: `{scratch}/config/{config_file}`
-    - example:  `{scratch}/config/Towsey.Acoustic.yml`
+- Cluster: `$TMPDIR/config/{config_file}`
+    - example:  `/data1/pbs.3329590.pbs/config/Towsey.Acoustic.yml`
     - downloaded on job start with something like `curl https://api.ecosounds.org/analysis_jobs/1 | jq ... | Towsey.Acoustic.yml`
     - deleted at end of job
 - Container: `/data/config/Towsey.Acoustic.yml` via a bind mount from `{scratch}/config/` to `/data/config`
@@ -82,22 +83,25 @@ A dedicated space to write temporary files. Deleted after the job is run.
 
 - Host: N/A
 - App: N/A
-- Cluster: `{scratch}/tmp`
-    - example: `{scratch}/tmp`
-- Container: `/data/tmp` via a bind mount from `{scratch}/tmp` to `/data/tmp`
+- Cluster: `$TMPDIR/tmp`
+    - example: `/data1/pbs.3329590.pbs/tmp`
+- Container: `/data/tmp` via a bind mount from `$TMPDIR/tmp` to `/data/tmp`
 
 ## The working directory
 
-The `$pwd` for processes running in each context.
+The `pwd` for processes running in each context.
 
 ### Mapping
 
 - Host: N/A
 - App: N/A
-- Cluster: ???
-    - Likely PBS_O_WORK_DIR
+- Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/`
+    - Default working directory for PBS jobs is `$PBS_JOBDIR` e.g. `/home/ecosounds`
+    - We assume our job file is in the output directory and that `$PBS_O_WORK_DIR` aligns with output directory
+    - Need to `cd $PBS_O_WORK_DIR` as soon as the job starts
 - Container: `/data/output`
-   - The container will likely run some other executable, and that should be done with `$pwd` set to `/data/output`
+   - The container will likely run some other executable, and that should be done with `pwd` set to `/data/output`
 
 ## The job file
 
@@ -105,14 +109,16 @@ The templated shell script.
 
 The script should be hidden so it is not returned via API directory listings of results.
 
+There's also no need to give the script an extension.
+
 ### Mapping
 
-- Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.sh`
-    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.sh`
+- Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890`
 - App: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
-    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.sh`
+    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890`
 - Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
-    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.sh`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890`
 - Container: N/A
     - there's no need for the container to see the job script that is running it
 
@@ -120,17 +126,17 @@ The script should be hidden so it is not returned via API directory listings of 
 
 PBS automatically outputs logs for a run job.
 
-We'll merge stdout and stderr into one file.
+We'll merge stdout and stderr into one file (with the `-j oe` PBS option).
 
 ### Mapping
 
 - Host: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/.{job_name}.oe`
-    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe.o3329590`
 - App: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
-    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
+    - example: `/data/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe.o3329590`
 - Cluster: `{root}/analysis_results/{analysis_job_id}/{first_two_uuid}/{uuid}/`
-    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe`
-    - note though: our job will never see this file, it is written by PBS after job completion
+    - example: `/work/a2o/analysis_results/1/ab/abcdef01-23456789a-bcde-f1234567890a/.7890.oe.o3329590`
+    - Note though: our job will never see this file, it is written by PBS after job completion
 - Container: N/A
     - the container will never see the job log. 
 
