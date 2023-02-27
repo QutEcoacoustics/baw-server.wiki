@@ -97,9 +97,9 @@ Each of the following is implemented by standard on an API endpoint. Exceptions 
 
 All standard API responses are in **JSON**.
 
-However `#index` (listing) and `#filter` (filter endpoints) also support returning results in **CSV** format.
+However, `#index` (listing) and `#filter` (filter endpoints) also support returning results in **CSV** format.
 
-## Tips:
+### Tips for working with CSV:
 
 - No `meta` object is included in the response (only `data`)
 - The `disable_paging=true` flag is recommended - though take care when exporting very large datasets
