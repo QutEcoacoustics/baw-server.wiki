@@ -49,3 +49,6 @@ Send the cookie in the `Cookie` header.
     - A `nbf` not before claim that is not set by default
     - An optional custom `resource` claim that restricts the token to a particular resource (like `projects`, `sites`, etc...)
     - An optional custom `action` claim that restricts the token to a particular action (like `show`, `index`, `create`, etc...)
+
+Note: both the `resource` and `action` claims are additional restrictions on access.
+They don't bypass any of the normal authorization rules.
