@@ -91,7 +91,9 @@ Here is a summary of a filter request object payload:
   "filter": {},
   "paging": {},
   "projection": {},
-  "sorting": {}
+  "sorting": {},
+  // proposed: no API supports this yet
+  "options": {}
 }
 ```
 
