@@ -1,5 +1,14 @@
 # API: Capabilities
 
+**Consider this spec deprecated**
+
+It has multiple flaws: https://github.com/QutEcoacoustics/baw-server/issues/561
+
+It needs to be redesigned.
+
+---
+
+
 Capabilities are a method for the server to define what actions are available to the current user.
 
 The intention is to simply the logic required in client applications to make professional user interfaces. Encoding complex business and security rules is hard enough to do once in the server application but to make an effective user interface, those rules need to be reflected in the user interface. There are three options here:
