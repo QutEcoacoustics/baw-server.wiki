@@ -46,4 +46,4 @@ Some routes return binary data. These routes typically serve multimedia:
 - or arbitrary media types (e.g. in analysis results endpoints)
 
 The only route that supports media type negotion is the `.../media` endpoint.
-
+See [[API: Media]].
