@@ -79,6 +79,22 @@
     - sorting
   - The values that can be provided to each filter operation are not precisely defined, but should be a string, number, null/nil, or true/false. Anything else may produce unexpected results.
 
+
+## Filter request object
+
+Here is a summary of a filter request object payload:
+
+```jsonc
+// all keys are optional
+{
+  // the filter object that restricts what results are returned
+  "filter": {},
+  "paging": {},
+  "projection": {},
+  "sorting": {}
+}
+```
+
 ## Advanced filtering (with a Query String Parameter)
 
 It won't always be possible to send a JSON payload with `POST` to a filter endpoint. For example, when we want a browser to handle a result or a response natively that is generated from a link or a form, only form multipart data (for POSTs) or query string parameters (for GET/POST) are supported.
