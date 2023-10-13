@@ -92,7 +92,7 @@ Each of the following is implemented by standard on an API endpoint. Exceptions 
 - `PUT`: `/resource/{key}`
     - a resource uniquely identified by `key` is updated
     - it is expected the entire resource is sent
-    - the updated resource is ???not returned???
+    - the updated resource is returned
 - `PATCH`: `/resource/{key}`
     - Updates a subset of the properties uniquely identified by `key`
 - `DELETE`: `/resource/{key}`
