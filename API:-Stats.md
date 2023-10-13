@@ -5,7 +5,7 @@ Every endpoint would return a different model for their own stats model.
 We don't expect much standardization on the models returned.
 
 More structured reports that serve a specific purpose should be modelled
-into their own resources. However, he one example of a report we have at the moment
+into their own resources. However, the one example of a report we have at the moment
 still respects the structure of this resource definition.
 That's a good thing.
 
