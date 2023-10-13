@@ -3,7 +3,10 @@ The purpose of this specification is to have a public, reliable, non-generated, 
 
 Previous development efforts left the API with redundancy. This spec defines an ideal state the API should strive to achieve.
 
-A full list of available endpoints can be found here: https://github.com/QutBioacoustics/baw-server/wiki/API-Endpoints
+A full list of available endpoints can be found here at the swagger endpoints for our APIs.
+For example the staging SwaggerDoc is at <https://api.staging.ecosounds.org/api-docs/index.html>.
+
+You can also see the Swagger definition at [swagger.yaml](https://github.com/QutEcoacoustics/baw-server/blob/master/swagger/v2/swagger.yaml).
 
 # API standards
 Inspired by: https://speakerdeck.com/jeremiahlee/good-to-great-api-design-patterns-beyond-rest
