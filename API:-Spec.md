@@ -74,48 +74,48 @@ APIs may optionally return an 'error details object', which may include links de
 ```
 
 ## Standard CRUD patterns
+
 Each of the following is implemented by standard on an API endpoint. Exceptions should be denoted.
 
-- `GET` :  `/resource`
-    - returns many 'resource' objects
-- `GET` : `/resource/{key}`
+- `GET`:  `/resource`
+    - returns many 'resource' objects in an array body
+- `GET`: `/resource/{key}`
     - returns a single resource uniquely identified by `key`
-- `GET` : `/resource/new`
+- `GET`: `/resource/new`
     - returns a single resource with defaults
-- `POST` : `/resource`
+- `POST`: `/resource`
     - creates a new resource
     - the newly created resource is returned
-- `PUT` : `/resource/{key}`
+- `PUT`: `/resource/{key}`
     - a resource uniquely identified by `key` is updated
     - it is expected the entire resource is sent
     - the updated resource is ???not returned???
-- `DELETE` : `/resource/{key}`
+- `PATCH`: `/resource/{key}`
+    - Updates a subset of the properties uniquely identified by `key`
+- `DELETE`: `/resource/{key}`
     - deletes a resource that is uniquely identified by `key`
     - archiving response statuses TBD
 
-## \[Experimental\] Data format
+## [[API: Media Types]]
 
-All standard API responses are in **JSON**.
-
-However, `#index` (listing) and `#filter` (filter endpoints) also support returning results in **CSV** format.
-
-### Tips for working with CSV:
-
-- No `meta` object is included in the response (only `data`)
-- The `disable_paging=true` flag is recommended - though take care when exporting very large datasets
-- CSV formats will automatically include content disposition headers and a suggested file name
+See [[API: Media Types]].
 
 ## Specialized patterns
 
-Each of the following is optionally implemented on a standard API endpoint. The implementation should be denoted.
+Each of the following is optionally implemented on a standard API endpoint. 
 
-- `PATCH` : `/resource/{key}`
-    - Updates a subset of the properties uniquely identified by `key`
-- Specialised actions
-    - Should be avoided (try using the interfaces below first) as RPC is an anti-pattern
-    - Significantly different results may in fact be better represented as a _nested resource_
-    - Should take the form `[GET|POST|PUT|DELETE]` : `/resource/[noun|verb]`
-- Delayed Response
+### [[API: Actions]]
+
+If you need a resource that supports remote prodcedure calls (RPCs)
+then consider
+
+a) Redesigning your resource
+or b) following the pattern in [[API: Actions]] document.
+
+### ~Delayed Response~
+
+**NOT IMPLEMENTED**
+
     - For any sort of endpoint
     - For requests by browsers
         - either leave request open
@@ -132,7 +132,8 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 }
 ```
 
-- Sorting (for `/resource`)
+### Sorting (for `/resource`)
+
     - for query string parameter:
        - `orderBy`=`<field name>`
        - `direction`=`[desc|asc]`
@@ -145,7 +146,8 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 }
 ```
 
-- Paging (for `/resource`)
+### Paging (for `/resource`)
+
     - for query string parameters (all optional):
        - `page` = `<integer greater than 0>` (default 1)
        - `items` = `<integer greater than 0>` (default 25)
@@ -164,7 +166,8 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 }
 ```
 
-- Projection (for `/resource`)
+### Projection (for `/resource`)
+
     - QSP: `projection_exclude`: comma separated list of resource fields (suggestion, not implemented)
     - QSP: `projection_include`: comma separated list of resource fields (suggestion, not implemented)
     - Response should include 'projection details object'
@@ -185,46 +188,31 @@ Each of the following is optionally implemented on a standard API endpoint. The 
 }
 ```
 
-### Grouping
+### the `options` pattern
 
-- Grouping
-  - In some cases complex representations of a resource need to be represented; this can be done using a nested resource
-    - A nested resource is a sub-resource that is accessible via a path hierarchy. 
-    - The hierarchy can be cyclical and can travel up or down relations.
-  - Grouping of resources _should_ be rare! At time of writing, only one resource needs this definition
-  - A grouping can be exposed via specialized route as a nested resource
-  - For example: `/resource` can be exposed as `/resource/groups`
-  - The `groups` path fragment can be substituted for an appropriate name if needed
-  - For _ordered_ group models in a grouped interface the **models** should expose the following custom attributes:
-    - `is_latest`
-    - `is_original`
-    - ...others?
-  - Grouped endpoints are _read only_. Thus only the following actions are available:
-    - `index`
-    - `filter` (exposed as `/resource/groups/filter`)
-    - `show` with the following route: `/resource/groups/:group_id`
+- any additional parameters that control a resource are considered an option
+- they must not affect filtering, projection, paging, or sorting
+- they should affect the _shape_ of the data
+- when options are included in a QSP they are not prefixed (e.g. `?bucket_size=86400`)
+- when options [[API filter request body|API:-Filtering#filter-request-object]] they are nested under the `options` key
 
-Example response:
-```json
-{
-    "meta": {
-        "status": 200,
-        "message": "OK"
-    },
-    "data": [
-        {
-             "group A": [ ... ]
-        },
-        {
-             "group B": [ ... ]
-        }
-    ]
+Currently there is one proposed option: `bucket_size`
+
+```jsonc
+"options": {
+   "bucket_size": 86400
 }
 ```
 
-### Capabilities
-Capabilities are defined in the [[API: Capabilties]] document
+### [[API: Stats]]
+
+Some routes may need to return summary statisitcs, or aggregates over data. See [[API: Stats]]
+
+### [[API: Capabilties]]
+
+Capabilities are defined in the [[API: Capabilties]] document.
 
 
 ### [[API: Filtering]]
+
 Arbitrary filter functions are defined in the [[API: Filtering]] document.
