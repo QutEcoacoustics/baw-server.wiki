@@ -20,6 +20,7 @@ If absolutely needed an action should be exposed:
 - May return a body with information about the action
   - We don't currently have any example of actions returning a body. If we find such cases, we need to reconsider this guidance.
 - Should return `204 No Content`
+- We set a `Location` header for a successful response but this is technically not in spec.
 - The resource should return cache headers that reflect that caching is not allowed
 - It must **NOT** return the resource
   - e.g.  `analysis_jobs/1/suspend` should not return `/analysis_jobs/1`
