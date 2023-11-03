@@ -38,6 +38,14 @@ Inspired by: https://speakerdeck.com/jeremiahlee/good-to-great-api-design-patter
 - Nested resources should be used sparingly
     - Only use nested resources for direct and logical associations
     - Entities with many associations should not be nested (i.e. no/too many logical parent association[s])
+- Similarly: array values are discouraged
+    - especially where they could hold large numbers of items
+        - the relationship should instead be expressed as a nested route/sub-entity
+    - especially where editing the array is possible
+        - we don't have a reliable method for updating parts of an array
+        - the only option is to replace the entire value
+        - the recommended method is to express the collection as a nested route/sub-entity
+
 
 
 ## Standard Response format
