@@ -1,4 +1,4 @@
-Specialised actions:
+Specialized actions:
 
 - Should be avoided as RPC is a REST anti-pattern
 - Be avoided when there are significantly different result payloads returned. This may indicate a design better represented as a _nested resource_
@@ -25,6 +25,60 @@ If absolutely needed an action should be exposed:
 - It must **NOT** return the resource
   - e.g.  `analysis_jobs/1/suspend` should not return `/analysis_jobs/1`
   - We have a `GET` request on the resource itself for that
+
+## Examples
+
+### Invoke an action
+
+```
+PUT /analysis_jobs/1/retry
+```
+
+```
+204 No Content
+Location: /analysis_jobs/1
+Cache-Control: no-cache
+
+
+```
+
+### An invalid action response
+
+```
+PUT /analysis_jobs/2/complete
+```
+
+```
+404 Not Found
+X-Error-Type: Custom Errors/Invalid Action Error
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-cache
+
+{
+    "meta": {
+        "status": 404,
+        "message": "Not Found",
+        "error": {
+            "details": "Invalid action: unknown action: `complete`",
+            "links": {
+                "retry": "/analysis_jobs/2/retry",
+                "resume": "/analysis_jobs/2/resume",
+                "suspend": "/analysis_jobs/2/suspend",
+                "amend": "/analysis_jobs/2/amend"
+            },
+            "info": {
+                "allowed_actions": [
+                    "retry",
+                    "resume",
+                    "suspend",
+                    "amend"
+                ]
+            }
+        }
+    },
+    "data": null
+}
+```
 
 ## Historical notes
 
