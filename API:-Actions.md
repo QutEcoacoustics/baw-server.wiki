@@ -87,8 +87,8 @@ We have various models which are modeled as state machines.
 We would previously allow state transitions by `PATCH`ing the state-machine's backing field. e.g. `PATCH harvests/123` with a body of `{"harvest:{"status":"scanning"}}`. This worked but it introduces a few problems:
 
 - given a desired state, we had to infer which event (transition) method to call
-- this requires flat state machines - i.e. only one transition possible between events
-- this requires more states in the machine, which exponentially increases the number of possible cases.
+- this requires flat state machines - i.e. only one transition (path) possible between states
+    - which in turn, requires more states in the machine, which exponentially increases the number of possible cases.
 - it also makes it awkward to affect more than one state machine on a resource
 - and the naming is awkward
    - rather than execute a verb that shows intent (e.g. `PUT harvests/123/scan`)
