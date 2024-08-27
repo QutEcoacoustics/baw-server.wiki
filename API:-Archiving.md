@@ -1,6 +1,6 @@
 We've long supported soft deletes (archiving of resources by default).
 
-This is typically done by setting the `deleted_at` field to a non-null timestamp.
+This is typically done by setting a column that indicates the archived status (by convention the column is named `deleted_at`) to a non-null timestamp.
 Those records are automatically removed from most queries.
 
 Historically, issuing `DELETE` twice to a resource would really delete it.
