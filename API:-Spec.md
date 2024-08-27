@@ -105,7 +105,7 @@ Each of the following is implemented by standard on an API endpoint. Exceptions 
     - Updates a subset of the properties uniquely identified by `key`
 - `DELETE`: `/resource/{key}`
     - deletes a resource that is uniquely identified by `key`
-    - archiving response statuses TBD
+    - See [[API: Archiving]] for full semantics of soft-deleteable resources
 
 ## [[API: Media Types]]
 
