@@ -7,12 +7,16 @@ Actions are good choice for manipulating a state machine. They should also signi
 
 If absolutely needed an action should be exposed:
 
-- **SHOULD** take the form of `PUT /resource/{verb}`
+- **SHOULD** take the form of `POST /resource/{verb}`
   - it is nested under a resource (e.g. `/analysis_jobs/1/suspend`)
   - it is nested a under a single resource, not a list or filter endpoint
     - e.g. **NOT** `/analysis_jobs/`
 - **MUST NOT** be invokable with a `GET` request - the GET verb is idempotent, it should not affect state
-- **SHOULD** be invoked with a `PUT` verb
+- **SHOULD** be invoked with a `POST` verb
+   - however, `PUT` is acceptable but unlikely to be relevant
+       - `PUT` indicates the replacement of a state and should be *idempotent*
+       - It is unlikely you need an action (that has a side effect) which is also idempotent
+   - however, `DELETE` is also acceptable if the semantics are correct
 - The invocation **MUST** have a side effect
 - May accept a body with parameters
   - But if a lot of parameters are needed then this is a code smell: perhaps you should reconsider the design of your resource?
@@ -31,7 +35,7 @@ If absolutely needed an action should be exposed:
 ### Invoke an action
 
 ```
-PUT /analysis_jobs/1/retry
+POST /analysis_jobs/1/retry
 ```
 
 ```
@@ -45,7 +49,7 @@ Cache-Control: no-cache
 ### An invalid action response
 
 ```
-PUT /analysis_jobs/2/complete
+POST /analysis_jobs/2/complete
 ```
 
 ```
@@ -91,7 +95,7 @@ We would previously allow state transitions by `PATCH`ing the state-machine's ba
     - which in turn, requires more states in the machine, which exponentially increases the number of possible cases.
 - it also makes it awkward to affect more than one state machine on a resource
 - and the naming is awkward
-   - rather than execute a verb that shows intent (e.g. `PUT harvests/123/scan`)
+   - rather than execute a verb that shows intent (e.g. `POST harvests/123/scan`)
    - we sent an adjective like `scanning`
 
 Most of our state machines still follow the PATCH strategy. 
