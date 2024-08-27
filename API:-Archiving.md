@@ -105,7 +105,7 @@ Archived resources may be included in all normal actions if the `with_archived` 
 
 For example, given an archived resource, the following requests will either:
 
-1. work (whereas they would normally return a `404 Gone`)
+1. work (whereas they would normally return a `410 Gone`)
 2. or include archived resources in the listing (whereas they would normally be omitted)
 
 ```
