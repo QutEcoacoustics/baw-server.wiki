@@ -169,7 +169,7 @@ Will return either `201 Created` when created, with a body of:
 }
 ```
 
-when created, or `200 OK` when updates with a body of:
+when created, or `200 OK` when updated with a body of:
 
 ```json
 {
@@ -185,8 +185,6 @@ when created, or `200 OK` when updates with a body of:
     }
 }
 ```
-
-when updated.
 
 ### [[API: Actions]]
 
