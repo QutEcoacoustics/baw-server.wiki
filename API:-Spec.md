@@ -115,6 +115,79 @@ See [[API: Media Types]].
 
 Each of the following is optionally implemented on a standard API endpoint. 
 
+### Upsert
+
+Sometimes a client wants to make sure a particular payload is persisted whether it already exists or not.
+
+Before a upsert (update or insert) facility was available, a client would need to:
+
+1. Fetch a resource by filter request (because we can't use a `GET` if we don't know the `id`)
+2. Then update or create based on the result of the filter.
+
+This is slow (filter requests are slow) and inefficient (multiple requests) and requires a client to know which
+keys to find by to avoid unique constraint conflicts.
+
+The alternative is _upsert_ support.
+
+- Upsert (update or insert) is only selectively enabled for routes that support it
+- Allows a single request to be issues that will update or insert a record
+- And will always return an `id` (if the request is successful) which can be used to 
+  operate on the record from that point on
+- Always uses the `PUT` verb - which is semantically correct: _replace the resource with the one I am providing_
+- Is always defined on the collection route (because the assumption is the client does not know the `id`)
+   - e.g. on `/projects` and not `/projects/123`
+
+Example:
+
+Doing a `PUT /verifications` with a body of:
+
+```json
+{
+    "verification":
+    {
+         "audio_event_id": 123,
+         "tag_id": 456,
+         "confirmed": "unsure"
+    }
+}
+```
+
+Will return either `201 Created` when created, with a body of:
+
+```json
+{
+    "meta": {
+        "status": 200,
+        "message": "OK"
+    },
+    "data": {
+         "id": 789,
+         "audio_event_id": 123,
+         "tag_id": 456,
+         "confirmed": "unsure"
+    }
+}
+```
+
+when created, or `200 OK` when updates with a body of:
+
+```json
+{
+    "meta": {
+        "status": 200,
+        "message": "OK"
+    },
+    "data": {
+         "id": 111,
+         "audio_event_id": 123,
+         "tag_id": 456,
+         "confirmed": "unsure"
+    }
+}
+```
+
+when updated.
+
 ### [[API: Actions]]
 
 If you need a resource that supports remote prodcedure calls (RPCs)
