@@ -121,6 +121,59 @@ Because of the way rails merges all parameter sources together, the `filter_enco
 - the body of a POST request (e.g. to `/filter`) in a JSON object (e.g. `{"filter_encoded":"xxxxxxxxx"}`)
 - the body of a POST request as multipart fordata (e.g. `filter_encoded=xxxxxxxxx`)
 
+## Defaults (new in version 12.14.x)
+
+Each filter endpoint can contain defaults. There are three supported defaults at this time:
+
+1. `order_by`
+2. `direction`
+3. `filter`
+
+The defaults should be emitted as part of the `meta` object. For example, an empty filter request:
+
+```
+POST /audio_recordings/filter
+
+```
+
+should return
+
+```jsonc
+{
+  "meta": {
+    "status": 200,
+    "message": "OK",
+    "sorting": {
+      "order_by": "recorded_date",
+      "direction": "desc"
+    },
+    /* snip */
+  },
+  "data": [ /* snip */ ]
+}
+```
+
+the default settings.
+
+### Overriding defaults
+
+Overriding defaults is done by specifying the given properties like normal. For `direction` and `order_by` there are no merging rules because they are scalar values.
+
+For `filter` however the rules are more complex:
+
+1. Default filters are overridden by supplied filters, matched on key
+    e.g. Given a default of `{ "filter": { "id": { "lt": 100 } }}`, then supplying `{ "filter": { "id": { "gt": 100 } } }` would override the default filter
+1. Default filters can be removed by supplying a filter with a null value
+    e.g. Given a default of `{ "filter": { "status": { "eq": 'ready' } }}`, then supplying `{ "filter": { "status": null } }` would remove the default filter
+1. If you supply an filter with a root array, the definitions are processed in order of the array
+    - for each definition:
+        - if the keys in the object do not match, the conditions are passed unmodified
+        - if they match, then the override takes effect, but only on the first case
+    - e.g. Given a default of `{ "filter": { "status": { "eq": 'ready' } }}`, then supplying
+    `{ "filter": [ { "status": null }, { "status": { "eq" : "aborted" } },  { "status": { "eq" : "harvesting" } }  ]}` 
+    is equivalent to `"status" = 'aborted' AND "status" = 'harvesting'` 
+
+
 ## Expressions (experimental)
 
 A very limited number of types support expressions inserted where the _value_ of a filter expression normally would be placed.
