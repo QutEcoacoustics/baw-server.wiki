@@ -168,11 +168,17 @@ For `filter` however the rules are more complex:
 1. If you supply an filter with a root array, the definitions are processed in order of the array
     - for each definition:
         - if the keys in the object do not match, the conditions are passed unmodified
-        - if they match, then the override takes effect, but only on the first case
-    - e.g. Given a default of `{ "filter": { "status": { "eq": 'ready' } }}`, then supplying
-    `{ "filter": [ { "status": null }, { "status": { "eq" : "aborted" } },  { "status": { "eq" : "harvesting" } }  ]}` 
-    is equivalent to `"status" = 'aborted' AND "status" = 'harvesting'` 
-
+        - if they match, then the entries are merged one after the other
+            - like with the array combinator, multiple entries with the same key will form an `AND` condition. In other words you can build off of the default expression
+            - but passing `null` will delete any prior expression built up for that key.
+    - Example 1
+        - Given a default of `{ "filter": { "status": { "eq": 'ready' } }}`
+        - then supplying `{ "filter": [ { "status": null }, { "status": { "eq" : "aborted" } },  { "status": { "eq" : "harvesting" } }  ]}`  
+        - is equivalent to `"status" = 'aborted' AND "status" = 'harvesting'` 
+    - Example 2
+        - Given a default of `{ "filter": { "status": { "eq": 'ready' } }}`
+        - then supplying `{ "filter": [ { "status": { "eq" : "harvesting" } }  ]}`  
+        - is equivalent to `"status" = 'ready' AND "status" = 'harvesting'` 
 
 ## Expressions (experimental)
 
