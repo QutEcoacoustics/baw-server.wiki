@@ -165,10 +165,10 @@ For `filter` however the rules are more complex:
     e.g. Given a default of `{ "filter": { "id": { "lt": 100 } }}`, then supplying `{ "filter": { "id": { "gt": 100 } } }` would override the default filter
 1. Default filters can be removed by supplying a filter with a null value
     e.g. Given a default of `{ "filter": { "status": { "eq": 'ready' } }}`, then supplying `{ "filter": { "status": null } }` would remove the default filter
-1. If you supply an filter with a root array, the definitions are processed in order of the array
+1. If you supply an filter with a root array, the definitions are processed in order
     - for each definition:
-        - if the keys in the object do not match, the conditions are passed unmodified
-        - if they match, then the entries are merged one after the other
+        - if the keys in the object do not match the default filter, the conditions are built up normally
+        - if the keys match the default filter, then the entries are merged one after the other
             - like with the array combinator, multiple entries with the same key will form an `AND` condition. In other words you can build off of the default expression
             - but passing `null` will delete any prior expression built up for that key.
     - Example 1
