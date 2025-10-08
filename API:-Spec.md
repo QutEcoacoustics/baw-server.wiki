@@ -250,11 +250,46 @@ or b) following the pattern in [[API: Actions]] document.
 
 ### Projection (for `/resource`)
 
-    - QSP: `projection_exclude`: comma separated list of resource fields (suggestion, not implemented)
-    - QSP: `projection_include`: comma separated list of resource fields (suggestion, not implemented)
-    - Response should include 'projection details object'
+You can choose which fields are emitted in a response.
+
+There is a new format and an old deprecated format. The new format is recommended and follows:
+
+```jsonc
+"projection": {
+    // only return the following fields (essentially changes the default projection)
+    "only": [ /* an array of strings, field names */ ],
+    // add the following fields into the set
+    "add": [ /* an array of strings, field names */ ],
+    // remove the following fields from the set
+    "remove": [ /* an array of strings, field names */ ]
+}
+```
+
+Each of the sets (`only`, `add`, and `remove`) are processed additively as sets using roughly the following pseudo code:
+
+```
+Set(only) + Set(add) - Set(remove)
+```
+
+You can pass all sets in one request if needed:
 
 ```json
+"projection": {
+    "only": [ "id", "name" ],
+    "add": [ "license" ],
+    "remove": [ "name" ]
+}
+```
+
+The above collapses to: `[ "id", "licence" ]`.
+
+
+#### Old projection format
+
+The old format supported only `include` and `exclude`. Each option was mutually exclusive:
+
+```jsonc
+// deprecated
 "projection": {
     "include": [
         "(resource field 1)",
@@ -262,6 +297,7 @@ or b) following the pattern in [[API: Actions]] document.
     ]
 }
 
+// deprecated
 "projection": {
     "exclude": [
         "(resource field 1)",
@@ -269,6 +305,10 @@ or b) following the pattern in [[API: Actions]] document.
     ]
 }
 ```
+
+The response will contain the normalized `projection` object as part of the `meta` object.
+
+You cannot mix the old and new formats. Use one or the other.
 
 ### the `options` pattern
 
