@@ -268,7 +268,7 @@ There is a new format and an old deprecated format. The new format is recommende
 Each of the sets (`only`, `add`, and `remove`) are processed additively as sets using roughly the following pseudo code:
 
 ```
-Set(only) + Set(add) - Set(remove)
+Set(only || default_fields) + Set(add || []) - Set(remove || [])
 ```
 
 You can pass all sets in one request if needed:
