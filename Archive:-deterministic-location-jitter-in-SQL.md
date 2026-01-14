@@ -161,3 +161,14 @@ Behavior:
 IMMUTABLE.
 ';
 ```
+
+# Testing functions
+#-- select s.n, r.*
+#-- from generate_series(-1000, 2000) s(n)
+#-- cross join LATERAL  sample_two_immutable_randoms(s.n::text, 0.1) r
+#
+#select id, name, sites.latitude, sites.longitude, location.*, sites.latitude - location.latitude as latitude_delta, sites.longitude - location.longitude as longitude_delta
+#from sites
+#CROSS JOIN LATERAL  obfuscate_location(latitude::numeric, longitude::numeric, 0.033::numeric, id::text, 0.1, true) AS location
+#order by id desc
+#--limit 100;
