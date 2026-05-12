@@ -55,6 +55,7 @@
         - for json/jsonb columns provide a object to compare
       - `not_eq`, `not_equal`
         - for json/jsonb columns provide a object to compare
+      - `ieq`, and `not_ieq` variants of the above that do case-insensitive comparison of string values only
       - `lt`, `less_than`
       - `not_lt`, `not_less_than`
       - `gt`,`greater_than`
@@ -68,6 +69,7 @@
         - `interval` (Uses regex `/(\[|\()(.*),(.*)(\)|\])/` which allows for inclusive or exclusive bounds)
         - `from` and `to`
       - Arrays: `in`, `not_in`
+          - And case insensitive version for string values only: `iin` and `not_iin`
       - Case insensitive contents match: `contains`, `contain`, `not_contains`, `not_contain`, `does_not_contain`
         - for json/jsonb columns provide a json like string fragment to search for
       - Starts with: `starts_with`, `start_with`, `not_starts_with`,`not_start_with`, `does_not_start_with`
