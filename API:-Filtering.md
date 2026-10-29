@@ -81,6 +81,22 @@
     - sorting
   - The values that can be provided to each filter operation are not precisely defined, but should be a string, number, null/nil, or true/false. Anything else may produce unexpected results.
 
+## Child associations (scopes)
+
+Filtering on a **child** (one-to-many) association, such as an audio event's `verifications`, uses scopes:
+
+```json
+{ "verifications": { "any": { "creator_id": { "eq": 14 }, "confirmed": { "eq": "skip" } } } }
+```
+
+- Operators: `any`, `none`, `all`.
+- All conditions inside one scope apply to the same child row.
+- An empty inner filter `{}` matches every child row: `any: {}` requires at least one child, `none: {}` requires no children, and `all: {}` matches every parent. The operator is still required.
+- The dotted notation on child associations (for example `verifications.creator_id`) is **deprecated**: it can silently return wrong results.
+
+Parent (many-to-one) associations, such as `sites.name` on audio recordings, still use the dotted notation.
+
+See [API: Child Association Filtering](API:-Child-Association-Filtering) for the rules, examples and how to migrate.
 
 ## Filter request object
 
