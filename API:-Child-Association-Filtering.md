@@ -1,6 +1,4 @@
-# Child association filtering
-
-A **child association** is a one-to-many relationship from the resource you are filtering. For example, an audio event has many verifications (`verifications`), many taggings (`audio_events_tags`) and many comments (`audio_event_comments`).
+A **child association** is a one-to-many relationship from the resource you are filtering. For example, an audio event has many verifications (`verifications`), many taggings (`taggings`, or `audio_events_tags`) and many comments (`audio_event_comments`).
 
 A **parent association** is the other direction: many-to-one. For example, an audio event has one audio recording, which has one site. Filtering on parent associations with the dotted notation (`sites.name`, `audio_recordings.recorded_date`) is unaffected by this page and is not deprecated.
 
@@ -16,7 +14,7 @@ A scope applies a filter to the child rows of each parent, and tests whether **a
 
 ```json
 {
-  "<child association table name>": {
+  "<child association name>": {
     "<any | none | all>": <filter>
   }
 }
@@ -64,9 +62,10 @@ POST /audio_events/filter
 
 **Writing a scope**
 
-- The key is the table name of the child association: the same name used before the dot in the dotted notation (for example `verifications` in `verifications.creator_id`). There is no prefix or suffix.
+- The key is the name of the child association: the same name used before the dot in the dotted notation (for example `verifications` in `verifications.creator_id`). The name is usually the table name. Taggings can use `taggings` or their table name, `audio_events_tags`. There is no prefix or suffix.
+- `taggings` is also a field of audio events. It is a scope only when its value uses `any`, `none` or `all`; otherwise it filters the field.
 - The scope object contains **exactly one** operator: `any`, `none` or `all`.
-- A scope can go anywhere a field condition can: at the top level of the filter, or inside `and`, `or` and `not`.
+- A scope can go anywhere a field condition can: at the top level of the filter, inside `and`, `or` and `not`, and inside another scope (see [nested scopes](#nested-scopes)).
 
 **The inner filter**
 
@@ -81,17 +80,45 @@ POST /audio_events/filter
 - The inner filter can use the dotted notation for the child's own parent associations. For example, the tag of a tagging:
 
   ```json
-  { "audio_events_tags": { "any": { "tags.text": { "eq": "koala" } } } }
+  { "taggings": { "any": { "tags.text": { "eq": "koala" } } } }
   ```
 
 **What is allowed**
 
-- Scopes work only on **direct child** associations of the resource being filtered. These are rejected:
+- Scopes work only on **direct child** associations of the resource being filtered. Inside a scope, that resource is the scope's child: a `verifications` scope inside a `taggings` scope uses the tagging's verifications. These are rejected:
   - parent associations (use the dotted notation instead),
-  - associations reached through another table (for example, `tags` when filtering audio events: tags are reached through `audio_events_tags`; use an `audio_events_tags` scope with `tags.text` inside it, as above).
-- A scope cannot contain another scope.
+  - associations reached through another table (for example, `tags` when filtering audio events: tags are reached through taggings; use a `taggings` scope with `tags.text` inside it, as above).
+- Scopes can be nested at most **2** deep: a scope inside a scope is allowed, a scope inside that is not.
 
 Breaking a rule returns a **400 Bad Request** with a message that explains the problem.
+
+### Nested scopes
+
+The inner filter of a scope can contain a scope on one of the child's own child associations. The nested scope tests only the child rows of the **enclosing scope's row**, not all the child rows of the parent.
+
+For example, a tagging's verifications are the verifications for the same audio event **and the same tag**. Audio events that user 14 still needs to verify for tag 5 or 6:
+
+```json
+{
+  "taggings": {
+    "any": {
+      "tag_id": { "in": [5, 6] },
+      "verifications": {
+        "none": {
+          "creator_id": { "eq": 14 },
+          "confirmed": { "not_eq": "skip" }
+        }
+      }
+    }
+  }
+}
+```
+
+An event is returned while any of its taggings for tag 5 or 6 has no verification by user 14, other than a `skip`. The tag list is written once, because each verification is matched to its tagging's tag.
+
+Compare this with a single `verifications` scope (the first of the [examples](#examples)). That excludes an event as soon as user 14 has verified it for either tag, even when the other tag is still unverified.
+
+Each nested scope adds work for every row of the enclosing scope, so scopes can be nested at most 2 deep.
 
 ### Things to know
 
@@ -101,12 +128,14 @@ Breaking a rule returns a **400 Bad Request** with a message that explains the p
   {
     "filter": {
       "and": [
-        { "audio_events_tags.tag_id": { "in": [5, 6] } },
+        { "taggings": { "any": { "tag_id": { "in": [5, 6] } } } },
         { "verifications": { "none": { "tag_id": { "in": [5, 6] }, "creator_id": { "eq": 14 } } } }
       ]
     }
   }
   ```
+
+  A [nested scope](#nested-scopes) is the exception: it only sees the child rows of the enclosing scope's row.
 
 - **Two scopes can match different rows.** Two scopes on the same association, combined with `and`, may each match a different child row. That is useful (for example, "has a `correct` and has an `incorrect`"). To require one row to satisfy everything, put all the conditions in one scope.
 - **Results are parents, not children.** A scope decides whether each parent is returned. It does not tell you which child rows matched.
@@ -128,6 +157,8 @@ Events user 14 has not verified, counting a `skip` as not verified:
   }
 }
 ```
+
+This excludes an event that user 14 has verified for one of the tags. To return events that still need verifying for either tag, use a [nested scope](#nested-scopes).
 
 Events another user has verified as `incorrect`:
 
