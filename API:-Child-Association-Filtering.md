@@ -1,10 +1,8 @@
 A **child association** is a one-to-many relationship from the resource you are filtering. For example, an audio event has many verifications (`verifications`), many taggings (`taggings`, or `audio_events_tags`) and many comments (`audio_event_comments`).
 
-A **parent association** is the other direction: many-to-one. For example, an audio event has one audio recording, which has one site. Filtering on parent associations with the dotted notation (`sites.name`, `audio_recordings.recorded_date`) is unaffected by this page and is not deprecated.
+A **parent association** is the other direction: many-to-one. For example, an audio event has one audio recording, which has one site. The dotted notation on parent associations (`sites.name`, `audio_recordings.recorded_date`) is not affected by this page and is not deprecated.
 
-To filter by child associations, use [scopes](#scopes). Using standard association notation for child associations is [deprecated](#deprecated-dotted-notation-on-child-associations). Filtering by child associations was an unintended consequence 
-for assoication filtering. It is confusing and often produces incorrect results.
-See also [#1076](https://github.com/QutEcoacoustics/baw-server/issues/1076) and the [deprecated](#deprecated-dotted-notation-on-child-associations) below.
+To filter by child associations, use [scopes](#scopes). The dotted notation on child associations is [deprecated](#deprecated-dotted-notation-on-child-associations). It was never designed to work on child associations: it is confusing and often produces incorrect results. See also [#1076](https://github.com/QutEcoacoustics/baw-server/issues/1076).
 
 ## Scopes
 
@@ -193,11 +191,17 @@ Events where every verification is `correct`, and there is at least one:
 
 ## Deprecated: dotted notation on child associations
 
-Filtering a child association with the dotted notation (for example `verifications.creator_id`) is **deprecated** and will be removed in a future version. It still works for now, but it is easy to write a request that looks correct and silently returns the wrong results.
+A dotted field that passes through a child association (for example `verifications.creator_id`) is **deprecated** and will be removed in a future version. This includes:
+
+- paths that pass through a many-to-many relationship, such as `projects.id` on audio events (a site can belong to many projects),
+- dotted fields in `filter`, `projection` and `sorting`,
+- dotted fields inside a scope's inner filter. The path starts from the scope's child, so `tags.text` inside a `taggings` scope is fine: a tagging has one tag.
+
+Deprecated fields still work for now, and the response includes a [warning](#warnings). It is easy to write a request that looks correct and silently returns the wrong results.
 
 ### What goes wrong
 
-Each dotted condition on a child association is checked **on its own**: "does this parent have *some* child row matching *this one* condition?". Nothing ties the conditions together. That causes three problems.
+Each dotted condition on a child association is checked **on its own**: "does this parent have *some* child row matching *this one* condition?". Nothing ties the conditions together. That causes four problems.
 
 1. **Conditions are not applied to the same row.**
 
@@ -216,8 +220,36 @@ Each dotted condition on a child association is checked **on its own**: "does th
 
 3. **"None" and "all" cannot be expressed.** `not` around a dotted condition negates that one condition only. There is no way to say "no child row matches all of these" or "every child row matches".
 
-4. **Multiple child association filters trash performance**. Child association filters are expressed as per-row sub-queries.
-This rapidly degrades performance with three conditions essentially turning each parent row into an O(N^3) operation.
+4. **Performance degrades quickly.** Each dotted condition becomes a separate subquery that joins the **whole** parent table to the child table, regardless of the other conditions in the filter. Every extra condition adds another full join, which gets slow on large tables. A scope instead checks only the child rows that belong to each parent.
+
+### Projecting and sorting
+
+- **Projecting** a child field, such as `"projection": { "only": ["id", "verifications.confirmed"] }`, returns each parent once per child row, and once with `null` values if it has no child rows. A page can then hold fewer distinct parents than the page size.
+- **Sorting** by a child field has no single value per parent to sort by.
+
+Instead, get the child rows from the child's own endpoint, for example `POST /verifications/filter` with `{ "audio_event_id": { "in": [...] } }`. Some resources also provide summary fields for their children. Audio events have `taggings`, `verification_ids`, `verification_count` and `verification_summary`. Request the ones that are not returned by default with `"projection": { "add": ["verification_summary"] }`.
+
+### Warnings
+
+When a request uses a deprecated dotted field, it still succeeds, and the response's `meta.warning` lists the deprecated fields:
+
+```json
+{
+  "meta": {
+    "status": 200,
+    "message": "OK",
+    "warning": "Filtering on one-to-many relationships is unpredictable and deprecated: `verifications.creator_id`, `verifications.confirmed`.",
+    ...
+  },
+  "data": [...]
+}
+```
+
+- There is one sentence for each kind of use: `Filtering on`, `Projecting` or `Sorting by`.
+- `meta.warning` is left out when the request uses nothing deprecated.
+- Every endpoint that accepts a filter request returns it, including the stats, group-by and report endpoints.
+
+Clients should log or show this warning, so deprecated requests can be found before support is removed.
 
 ### Migrating
 
@@ -228,5 +260,57 @@ Rewrite each group of dotted conditions on one child association as a single sco
 | `{ "verifications.creator_id": { "eq": 14 } }` | `{ "verifications": { "any": { "creator_id": { "eq": 14 } } } }` |
 | `{ "not": { "verifications.creator_id": { "eq": 14 } } }` | `{ "verifications": { "none": { "creator_id": { "eq": 14 } } } }` |
 | several `verifications.*` conditions in one `and` | one `verifications` scope containing all of them |
+| `{ "tags.text": { "eq": "koala" } }` | `{ "taggings": { "any": { "tags.text": { "eq": "koala" } } } }` |
 
 The first two rows give the same results as before. The third row changes the results: it fixes problem 1, because all the conditions now have to hold on the same verification.
+
+The fourth row reaches a field through a child association: the scope goes on the child association, and the rest of the path is a dotted field inside it. When the path passes through two child associations, use a [nested scope](#nested-scopes). For example, audio recordings with a koala tag:
+
+```json
+{
+  "audio_events": {
+    "any": {
+      "taggings": { "any": { "tags.text": { "eq": "koala" } } }
+    }
+  }
+}
+```
+
+### Which fields are deprecated
+
+| Resource | Deprecated dotted fields | Use instead |
+| -------- | ------------------------ | ----------- |
+| analysis jobs | `scripts.*` | no replacement yet |
+| analysis job items | `audio_event_import_files.*` | `audio_event_import_files` scope |
+| | `audio_event_imports.*` | `audio_event_import_files` scope with `audio_event_imports.*` inside |
+| | `projects.*` | no replacement yet |
+| audio events | `verifications.*`, `audio_event_comments.*` | scope of the same name |
+| | `taggings.*`, `audio_events_tags.*` | `taggings` scope |
+| | `tags.*` | `taggings` scope with `tags.*` inside |
+| | `projects.*` | no replacement yet |
+| audio event imports | `audio_event_import_files.*` | `audio_event_import_files` scope |
+| | `audio_events.*` | `audio_event_import_files` scope with a nested `audio_events` scope |
+| audio event import files | `audio_events.*` | `audio_events` scope |
+| audio recordings | `audio_events.*`, `bookmarks.*` | scope of the same name |
+| | `taggings.*`, `audio_events_tags.*` | `audio_events` scope with a nested `taggings` scope |
+| | `tags.*` | `audio_events` scope with a nested `taggings` scope with `tags.*` inside |
+| | `projects.*` | no replacement yet |
+| datasets | `dataset_items.*` | `dataset_items` scope |
+| | `audio_recordings.*` | `dataset_items` scope with `audio_recordings.*` inside |
+| | `progress_events.*` | `dataset_items` scope with a nested `progress_events` scope |
+| dataset items | `progress_events.*` | `progress_events` scope |
+| harvests | `harvest_items.*` | `harvest_items` scope |
+| projects | `permissions.*` | `permissions` scope |
+| | `sites.*`, `saved_searches.*` | no replacement yet |
+| questions | `responses.*` | `responses` scope |
+| | `studies.*` | no replacement yet |
+| saved searches | `projects.*` | no replacement yet |
+| sites | `audio_recordings.*` | `audio_recordings` scope |
+| | `projects.*` | no replacement yet |
+| studies | `questions.*` | no replacement yet |
+| tags | `audio_events_tags.*` | `audio_events_tags` scope |
+| | `audio_events.*` | `audio_events_tags` scope with `audio_events.*` inside |
+| taggings | `verifications.*` | `verifications` scope |
+| verifications | `projects.*` | no replacement yet |
+
+Fields marked "no replacement yet" pass through a many-to-many relationship, such as the link between projects and sites. They still work and still return a warning. Scopes for them are not available yet.
