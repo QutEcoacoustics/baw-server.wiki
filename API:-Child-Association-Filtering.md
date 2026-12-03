@@ -83,10 +83,12 @@ POST /audio_events/filter
 
 **What is allowed**
 
-- Scopes work only on **direct child** associations of the resource being filtered. Inside a scope, that resource is the scope's child: a `verifications` scope inside a `taggings` scope uses the tagging's verifications. These are rejected:
+- Scopes work only on **child** associations of the resource being filtered. Inside a scope, that resource is the scope's child: a `verifications` scope inside a `taggings` scope uses the tagging's verifications. These are rejected:
   - parent associations (use the dotted notation instead),
-  - associations reached through another table (for example, `tags` when filtering audio events: tags are reached through taggings; use a `taggings` scope with `tags.text` inside it, as above).
 - Scopes can be nested at most **2** deep: a scope inside a scope is allowed, a scope inside that is not.
+
+Note: take care. Associations that hop through more than one join table can be very expensive to compute. E.g. Using a `audio_recordings` scope
+on a `projects` filter will need the audio recordings sub-query to join right up to the project table (which is 3 to 4 joins).
 
 Breaking a rule returns a **400 Bad Request** with a message that explains the problem.
 
@@ -188,6 +190,16 @@ Events where every verification is `correct`, and there is at least one:
   ]
 }
 ```
+
+## Other examples
+
+For `/projects/filter`, `/regions/filter` and `/sites/filter`) you can ask:
+
+| Question | Filter |
+|---|---|
+| a) has audio recordings | `{ "audio_recordings": { "any": {} } }` |
+| b) has audio events | `{ "audio_events": { "any": {} } }` |
+| c) has events with a tag | `{ "taggings": { "any": { "tag_id": { "eq": 5 } } } }` or `{ "taggings": { "any": { "tags.text": { "eq": "koala" } } } }` |
 
 ## Deprecated: dotted notation on child associations
 
