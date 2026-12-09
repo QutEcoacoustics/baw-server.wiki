@@ -169,7 +169,7 @@ GET /projects/:projectId/harvests/:harvestId
 ### Filter Audio Recordings By Harvest
 
 ```JSON
-PATCH /audio_recordings/filter
+POST /audio_recordings/filter
 {
   "filter": {
     "harvests.id": { "eq": harvest.id }
